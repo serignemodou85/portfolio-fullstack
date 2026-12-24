@@ -48,3 +48,4 @@ backend/backup*.json
 
 # Documents personnels de référence (ne jamais versionner)
 /modoufalldocboutique.pdf
+package-lock.json
