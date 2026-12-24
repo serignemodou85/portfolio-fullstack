@@ -39,11 +39,13 @@ export class ProjectList implements OnInit {
   /** Nombre de projets par statut, pour les compteurs des filtres. */
   readonly counts = computed(() => {
     const list = this.projects();
-    return {
-      all: list.length,
-      completed: list.filter(p => p.status === 'completed').length,
-      in_progress: list.filter(p => p.status === 'in_progress').length,
-    } as Record<StatusFilter, number>;
+    let completed = 0;
+    let in_progress = 0;
+    for (const p of list) {
+      if (p.status === 'completed') completed++;
+      else if (p.status === 'in_progress') in_progress++;
+    }
+    return { all: list.length, completed, in_progress } as Record<StatusFilter, number>;
   });
 
   readonly filtered = computed(() => {
@@ -59,8 +61,13 @@ export class ProjectList implements OnInit {
     this.projectService.getProjects({ page_size: 100 }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (projects) => {
         // Côté public, les projets archivés restent masqués ; les projets mis en avant passent devant.
-        const visible = projects.filter(p => p.status !== 'archived');
-        this.projects.set([...visible.filter(p => p.is_featured), ...visible.filter(p => !p.is_featured)]);
+        const featured: ProjectListModel[] = [];
+        const rest: ProjectListModel[] = [];
+        for (const p of projects) {
+          if (p.status === 'archived') continue;
+          (p.is_featured ? featured : rest).push(p);
+        }
+        this.projects.set([...featured, ...rest]);
         this.loading.set(false);
       },
       error: () => {

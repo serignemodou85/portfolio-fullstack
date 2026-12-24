@@ -19,6 +19,7 @@ class PermissionsPolicyMiddleware:
         policy = getattr(settings, 'PERMISSIONS_POLICY', '')
         if policy:
             response.setdefault('Permissions-Policy', policy)
+        response.setdefault('X-Permitted-Cross-Domain-Policies', 'none')
         return response
 
 

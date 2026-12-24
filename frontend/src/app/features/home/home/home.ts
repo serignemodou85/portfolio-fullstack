@@ -132,8 +132,12 @@ export class Home implements OnInit {
     this.projectService.getProjects({ page_size: 50 }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (projects) => {
         const list = Array.isArray(projects) ? projects.filter(p => p.status !== 'archived') : [];
-        // Mis en avant d'abord, le reste dans l'ordre de l'API.
-        this.projects.set([...list.filter(p => p.is_featured), ...list.filter(p => !p.is_featured)]);
+        const featured: ProjectList[] = [];
+        const rest: ProjectList[] = [];
+        for (const p of list) {
+          (p.is_featured ? featured : rest).push(p);
+        }
+        this.projects.set([...featured, ...rest]);
         this.loading.set(false);
       },
       error: () => this.loading.set(false)
