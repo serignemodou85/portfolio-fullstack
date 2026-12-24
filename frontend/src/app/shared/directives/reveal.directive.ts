@@ -1,9 +1,6 @@
-import { Directive, ElementRef, OnDestroy, OnInit, inject, input } from '@angular/core';
+import { Directive, ElementRef, OnDestroy, OnInit, PLATFORM_ID, inject, input } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
-/**
- * Fait apparaître l'élément quand il entre dans l'écran (classe `is-visible`, styles dans styles.scss).
- * Sans IntersectionObserver ou avec "réduire les animations", l'élément est visible tout de suite.
- */
 @Directive({
   selector: '[appReveal]',
   standalone: true,
@@ -11,15 +8,19 @@ import { Directive, ElementRef, OnDestroy, OnInit, inject, input } from '@angula
 })
 export class RevealDirective implements OnInit, OnDestroy {
   private el = inject(ElementRef<HTMLElement>);
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private observer?: IntersectionObserver;
 
-  /** Décalage en ms, pour échelonner des éléments d'une même grille. */
   readonly revealDelay = input(0);
 
   ngOnInit(): void {
     const node = this.el.nativeElement as HTMLElement;
+    if (!this.isBrowser || typeof IntersectionObserver === 'undefined') {
+      node.classList.add('is-visible');
+      return;
+    }
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || typeof IntersectionObserver === 'undefined') {
+    if (reduced) {
       node.classList.add('is-visible');
       return;
     }

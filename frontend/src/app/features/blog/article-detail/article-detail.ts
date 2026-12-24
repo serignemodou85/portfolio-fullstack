@@ -1,7 +1,7 @@
 // src/app/features/blog/article-detail/article-detail.ts
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DatePipe } from '@angular/common';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ArticleService } from '../services/article';
 import { ArticleDetail as ArticleDetailModel } from '../../../core/models/article.model';
@@ -42,11 +42,14 @@ export class ArticleDetail implements OnInit {
     return this.lang.t(key);
   }
 
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
   shareUrl(): string {
-    return encodeURIComponent(window.location.href);
+    return this.isBrowser ? encodeURIComponent(window.location.href) : '';
   }
 
   copyLink(): void {
+    if (!this.isBrowser) return;
     navigator.clipboard?.writeText(window.location.href).then(
       () => this.toast.success(this.t('blog.copied')),
       () => undefined

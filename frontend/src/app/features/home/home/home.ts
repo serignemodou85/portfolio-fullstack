@@ -1,17 +1,12 @@
-// src/app/features/home/home/home.ts
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { ProjectService } from '../../projects/services/project';
-import { ArticleService } from '../../blog/services/article';
 import { ProjectList } from '../../../core/models/project.model';
 import { ArticleList } from '../../../core/models/article.model';
 import { ExperienceItem } from '../../../core/models/experience.model';
-import { UserService } from '../../../core/services/user.service';
-import { ExperienceService } from '../../../core/services/experience.service';
-import { SkillService } from '../../../core/services/skill.service';
-import { GithubRepo, Testimonial, TestimonialService } from '../../../core/services/testimonial.service';
 import { User } from '../../../core/models/auth.model';
+import { HomePayload, GithubRepo, Testimonial } from '../../../core/models/home.model';
+import { HomeService } from '../../../core/services/home.service';
 import { environment } from '../../../../environments/environment';
 import { LanguageService } from '../../../core/services/language.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
@@ -22,12 +17,6 @@ interface Stat {
   labelKey: string;
 }
 
-interface Expertise {
-  key: 'data' | 'ml' | 'backend' | 'frontend';
-  icon: string;
-  stack: string[];
-}
-
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -36,12 +25,7 @@ interface Expertise {
   styleUrl: './home.scss'
 })
 export class Home implements OnInit {
-  private projectService = inject(ProjectService);
-  private articleService = inject(ArticleService);
-  private userService = inject(UserService);
-  private experienceService = inject(ExperienceService);
-  private skillService = inject(SkillService);
-  private testimonialService = inject(TestimonialService);
+  private homeService = inject(HomeService);
   private destroyRef = inject(DestroyRef);
   readonly lang = inject(LanguageService);
 
@@ -58,7 +42,6 @@ export class Home implements OnInit {
   readonly placeholderImage = 'assets/placeholders/project.svg';
   readonly profileFallback = 'assets/images/cv.jpg';
 
-  // Étapes réelles de ta chaîne data, avec les outils présents dans tes compétences.
   readonly pipeline = [
     { key: 'sources', icon: 'database' },
     { key: 'transform', icon: 'refresh' },
@@ -66,14 +49,13 @@ export class Home implements OnInit {
     { key: 'serve', icon: 'chart' },
   ];
 
-  readonly expertise: Expertise[] = [
+  readonly expertise: { key: string; icon: string; stack: string[] }[] = [
     { key: 'data', icon: 'database', stack: ['Python', 'SQL', 'Spark', 'Airflow', 'Pentaho', 'Jupyter'] },
     { key: 'ml', icon: 'cpu', stack: ['Python', 'Dataiku', 'Jupyter'] },
     { key: 'backend', icon: 'server', stack: ['Django', 'Laravel', 'MySQL', 'SQL Server'] },
     { key: 'frontend', icon: 'monitor', stack: ['Angular', 'Power BI', 'Tableau', 'Streamlit'] },
   ];
 
-  /** Projet phare : le premier mis en avant, sinon le plus récent. */
   readonly featured = computed(() => this.projects().find(p => p.is_featured) ?? this.projects()[0] ?? null);
 
   readonly otherProjects = computed(() => {
@@ -86,7 +68,6 @@ export class Home implements OnInit {
     return !!(f && (f.problem || f.solution || f.impact));
   });
 
-  /** Seuls les chiffres réels et non nuls sont affichés : jamais de "0+". */
   readonly stats = computed<Stat[]>(() => [
     { value: this.projects().length, labelKey: 'home.stat.projects' },
     { value: this.certifications().length, labelKey: 'home.stat.certs' },
@@ -94,7 +75,14 @@ export class Home implements OnInit {
     { value: this.featuredArticles().length, labelKey: 'home.stat.articles' },
   ].filter(s => s.value > 0));
 
-  /** Certifications regroupées par organisme, pour la ligne de logos. */
+  readonly profileName = computed(() => {
+    const p = this.profile();
+    if (p?.first_name || p?.last_name) {
+      return [p.first_name, p.last_name].filter(Boolean).join(' ');
+    }
+    return p?.username || '';
+  });
+
   readonly issuers = computed(() => {
     const counts = new Map<string, number>();
     for (const c of this.certifications()) {
@@ -108,12 +96,39 @@ export class Home implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadProjects();
-    this.loadArticles();
-    this.loadExperiences();
-    this.loadSkills();
-    this.loadProfile();
-    this.loadSocialProof();
+    this.homeService.getHomePayload().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (data) => {
+        const projectList = (data.projects || []).filter(p => p.status !== 'archived');
+        const featured: ProjectList[] = [];
+        const rest: ProjectList[] = [];
+        for (const p of projectList) {
+          (p.is_featured ? featured : rest).push(p);
+        }
+        this.projects.set([...featured, ...rest]);
+
+        this.featuredArticles.set(data.articles || []);
+
+        const experiences = data.experiences || [];
+        this.certifications.set(
+          experiences.filter(e => e.type === 'certification')
+            .sort((a, b) => b.start_date.localeCompare(a.start_date))
+        );
+        this.current.set(
+          experiences.filter(e => e.is_current && e.type !== 'certification')
+            .sort((a, b) => b.start_date.localeCompare(a.start_date))[0] ?? null
+        );
+
+        this.skillsCount.set(data.skills_count || 0);
+        this.profile.set(data.profile || null);
+        this.testimonials.set(data.testimonials || []);
+        this.ghUser.set(data.github?.username || '');
+        this.repos.set(data.github?.repos || []);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false)
+    });
   }
 
   techList(project: ProjectList, max = 5): string[] {
@@ -126,74 +141,6 @@ export class Home implements OnInit {
 
   initials(name: string): string {
     return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  }
-
-  private loadProjects(): void {
-    this.projectService.getProjects({ page_size: 50 }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (projects) => {
-        const list = Array.isArray(projects) ? projects.filter(p => p.status !== 'archived') : [];
-        const featured: ProjectList[] = [];
-        const rest: ProjectList[] = [];
-        for (const p of list) {
-          (p.is_featured ? featured : rest).push(p);
-        }
-        this.projects.set([...featured, ...rest]);
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false)
-    });
-  }
-
-  private loadArticles(): void {
-    this.articleService.getFeaturedArticles().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (articles) => this.featuredArticles.set(Array.isArray(articles) ? articles : []),
-      error: () => this.featuredArticles.set([])
-    });
-  }
-
-  private loadExperiences(): void {
-    this.experienceService.getExperiences({ page_size: 100 }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (items) => {
-        const list = Array.isArray(items) ? items : [];
-        this.certifications.set(list
-          .filter(e => e.type === 'certification')
-          .sort((a, b) => b.start_date.localeCompare(a.start_date)));
-        // Formation ou poste en cours le plus récent.
-        this.current.set(list
-          .filter(e => e.is_current && e.type !== 'certification')
-          .sort((a, b) => b.start_date.localeCompare(a.start_date))[0] ?? null);
-      },
-      error: () => this.certifications.set([])
-    });
-  }
-
-  private loadSkills(): void {
-    this.skillService.getCategoriesWithSkills().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (cats) => this.skillsCount.set((cats || []).reduce((n, c) => n + (c.skills?.length ?? 0), 0)),
-      error: () => this.skillsCount.set(0)
-    });
-  }
-
-  private loadProfile(): void {
-    this.userService.getPublicProfile().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (profile) => this.profile.set(profile),
-      error: () => this.profile.set(null)
-    });
-  }
-
-  /** Témoignages publiés et dépôts GitHub : sections masquées si vides ou en erreur. */
-  private loadSocialProof(): void {
-    this.testimonialService.list().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (items) => this.testimonials.set((items || []).filter(i => i.is_published)),
-      error: () => this.testimonials.set([])
-    });
-    this.testimonialService.githubRepos().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (res) => {
-        this.ghUser.set(res?.username || '');
-        this.repos.set(res?.repos || []);
-      },
-      error: () => this.repos.set([])
-    });
   }
 
   getImageUrl(url?: string | null): string {

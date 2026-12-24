@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../core/services/language.service';
 import { IconComponent } from '../components/icon/icon.component';
@@ -11,6 +12,7 @@ import { IconComponent } from '../components/icon/icon.component';
   styleUrl: './footer.component.scss'
 })
 export class FooterComponent {
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   lang = inject(LanguageService);
   readonly year = new Date().getFullYear();
 
@@ -23,6 +25,8 @@ export class FooterComponent {
   ];
 
   scrollTop(): void {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (this.isBrowser) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 }

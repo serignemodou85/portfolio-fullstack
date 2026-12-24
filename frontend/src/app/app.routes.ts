@@ -1,13 +1,11 @@
-// src/app/app.routes.ts
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth-guard';
-import { Home } from './features/home/home/home';
 
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    component: Home,
+    loadComponent: () => import('./features/home/home/home').then(m => m.Home),
     data: { seo: 'home' }
   },
   {
@@ -114,6 +112,7 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: ''
+    loadComponent: () => import('./features/not-found/not-found').then(m => m.NotFound),
+    data: { seo: 'notFound' }
   }
 ];

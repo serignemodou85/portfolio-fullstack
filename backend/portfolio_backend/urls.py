@@ -25,6 +25,8 @@ from blog.views import CategoryViewSet, TagViewSet, ArticleViewSet
 from contact.views import ContactMessageViewSet
 from testimonials.views import TestimonialViewSet
 from portfolio_backend.github import github_repos
+from portfolio_backend.home_view import home_payload
+from portfolio_backend.robots import robots_txt
 from portfolio_backend.sitemap import sitemap_xml
 
 # Vue pour la racine
@@ -81,7 +83,9 @@ urlpatterns = [
     # Page d'accueil de l'API
     path('', api_root, name='api-root'),
     path('health/', health_check, name='health-check'),
+    path('robots.txt', robots_txt, name='robots'),
     path('sitemap.xml', sitemap_xml, name='sitemap'),
+    path('api/home/', home_payload, name='home-payload'),
     path('api/github/repos/', github_repos, name='github-repos'),
     
     # Admin Django (optionnel en prod)

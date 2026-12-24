@@ -3,6 +3,10 @@
   "outputDirectory": "dist/frontend/browser",
   "rewrites": [
     {
+      "source": "/robots.txt",
+      "destination": "https://portfolio-fullstack-acg1.onrender.com/robots.txt"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "https://portfolio-fullstack-acg1.onrender.com/sitemap.xml"
     },

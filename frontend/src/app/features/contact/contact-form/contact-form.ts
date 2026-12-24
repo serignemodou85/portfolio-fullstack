@@ -1,28 +1,10 @@
-// src/app/features/contact/contact-form/contact-form.ts
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgForm } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../../environments/environment';
+import { ContactService } from '../../../core/services/contact.service';
+import { ContactCreatePayload, ContactCreateResponse } from '../../../core/models/contact.model';
 import { LanguageService } from '../../../core/services/language.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
-
-interface ContactData {
-  name: string;
-  email: string;
-  phone?: string;
-  subject: string;
-  mission_type?: string;
-  message: string;
-  /** Honeypot : invisible pour un humain, rempli par les robots (filtré côté serveur). */
-  website?: string;
-}
-
-interface ContactCreateResponse {
-  id?: number;
-  email_warning?: string;
-  email_warning_codes?: string[];
-}
 
 @Component({
   selector: 'app-contact-form',
@@ -32,11 +14,11 @@ interface ContactCreateResponse {
   styleUrl: './contact-form.scss'
 })
 export class ContactForm {
-  private http = inject(HttpClient);
+  private contactService = inject(ContactService);
   private destroyRef = inject(DestroyRef);
   readonly lang = inject(LanguageService);
 
-  formData: ContactData = {
+  formData: ContactCreatePayload = {
     name: '',
     email: '',
     phone: '',
@@ -56,7 +38,6 @@ export class ContactForm {
   }
 
   onSubmit(form: NgForm): void {
-    // Empêche l'envoi si le formulaire est invalide et marque tous les champs comme « touchés »
     if (form.invalid) {
       Object.values(form.controls).forEach(control => control.markAsTouched());
       return;
@@ -67,7 +48,7 @@ export class ContactForm {
     this.error.set(false);
     this.warning.set(null);
 
-    this.http.post<ContactCreateResponse>(`${environment.apiUrl}/contact/`, this.formData).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.contactService.sendMessage(this.formData).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response) => {
         this.success.set(true);
         this.warning.set(response?.email_warning || null);

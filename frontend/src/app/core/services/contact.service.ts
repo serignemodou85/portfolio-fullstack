@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
-import { ContactMessage } from '../models/contact.model';
+import { ContactCreatePayload, ContactCreateResponse, ContactMessage } from '../models/contact.model';
 
 interface PaginatedResponse<T> {
   count?: number;
@@ -19,6 +19,10 @@ export class ContactService {
   private http = inject(HttpClient);
 
   private apiUrl = `${environment.apiUrl}/contact`;
+
+  sendMessage(payload: ContactCreatePayload): Observable<ContactCreateResponse> {
+    return this.http.post<ContactCreateResponse>(`${this.apiUrl}/`, payload);
+  }
 
   getMessages(options?: { page?: number; page_size?: number }): Observable<ContactMessage[]> {
     let params = new HttpParams();

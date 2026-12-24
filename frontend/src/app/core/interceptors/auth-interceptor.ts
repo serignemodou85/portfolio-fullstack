@@ -1,5 +1,6 @@
 import { HttpInterceptorFn, HttpErrorResponse, HttpRequest } from '@angular/common/http';
-import { inject } from '@angular/core';
+import { inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from '../services/auth';
 import { catchError, switchMap, throwError } from 'rxjs';
 
@@ -29,6 +30,7 @@ const SESSION_ENDPOINT = /\/auth\/(login|refresh|logout|2fa\/verify|password-res
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
+  const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   const isAuthEndpoint = SESSION_ENDPOINT.test(req.url);
   const publicRead = isPublicReadRequest(req.url, req.method);
 
@@ -38,6 +40,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   const redirectToLogin = () => {
+    if (!isBrowser) return;
     const current = `${window.location.pathname}${window.location.search}`;
     window.location.assign(`/admin/login?returnUrl=${encodeURIComponent(current)}`);
   };

@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, Injector, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { toObservable } from '@angular/core/rxjs-interop';
 
 export type Lang = 'fr' | 'en';
@@ -594,23 +595,32 @@ const T: Record<string, Record<Lang, string>> = {
   'seo.blog.desc':                  { fr: 'Articles techniques sur la data, le machine learning et le développement web.', en: 'Technical articles on data, machine learning and web development.' },
   'seo.contact.title':              { fr: 'Contact',                            en: 'Contact'                     },
   'seo.contact.desc':               { fr: 'Contactez Modou Fall pour une mission data ou un projet web.', en: 'Contact Modou Fall about a data assignment or a web project.' },
+  'seo.notFound.title':              { fr: 'Page introuvable',                   en: 'Page not found'               },
+  'seo.notFound.desc':               { fr: 'Cette page n\'existe pas.',          en: 'This page does not exist.'    },
+
+  // ── 404 page ──────────────────────────────────────────────────────────────────
+  'notFound.title':  { fr: 'Page introuvable',                               en: 'Page not found'                                },
+  'notFound.text':   { fr: 'La page que vous cherchez n\'existe pas ou a été déplacée.', en: 'The page you are looking for does not exist or has been moved.' },
+  'notFound.back':   { fr: 'Retour à l\'accueil',                            en: 'Back to home'                                  },
 };
 
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private readonly KEY = 'lang';
-  private readonly _lang = signal<Lang>(LanguageService.initial());
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly _lang = signal<Lang>(this.initial());
+  private readonly injector = inject(Injector);
 
-  /** Langue courante (signal) : un template qui appelle t() se met à jour seul. */
   readonly lang = this._lang.asReadonly();
-  /** Version Observable, pour le code non-signal (SEO...). */
-  readonly lang$ = toObservable(this._lang);
+  readonly lang$ = toObservable(this._lang, { injector: this.injector });
 
   get current(): Lang { return this._lang(); }
 
   toggle(): void {
     const next: Lang = this._lang() === 'fr' ? 'en' : 'fr';
-    try { localStorage.setItem(this.KEY, next); } catch { /* stockage indisponible */ }
+    if (this.isBrowser) {
+      try { localStorage.setItem(this.KEY, next); } catch {}
+    }
     this._lang.set(next);
   }
 
@@ -618,7 +628,8 @@ export class LanguageService {
     return T[key]?.[this._lang()] ?? key;
   }
 
-  private static initial(): Lang {
+  private initial(): Lang {
+    if (!this.isBrowser) return 'fr';
     try {
       return localStorage.getItem('lang') === 'en' ? 'en' : 'fr';
     } catch {

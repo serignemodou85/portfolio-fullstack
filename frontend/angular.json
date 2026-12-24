@@ -23,6 +23,9 @@
         "options": {
           "outputPath": "dist/frontend",
           "browser": "src/main.ts",
+          "server": "src/main.server.ts",
+          "prerender": true,
+          "ssr": false,
           "tsConfig": "tsconfig.app.json",
           "inlineStyleLanguage": "scss",
           "assets": [

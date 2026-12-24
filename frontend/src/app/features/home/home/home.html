@@ -40,14 +40,14 @@
         <img
           class="pipeline-avatar"
           [src]="getProfileImageUrl(profile()?.profile_picture)"
-          alt="Modou Fall"
+          [alt]="profileName()"
           width="44"
           height="44"
           decoding="async"
           (error)="onProfileError($event)"
         />
         <div>
-          <p class="pipeline-name">Modou Fall</p>
+          <p class="pipeline-name">{{ profileName() }}</p>
           <p class="pipeline-role">{{ t('home.pipe.title') }}</p>
         </div>
         <span class="pipeline-status"><span class="avail-dot"></span>{{ t('home.pipe.status') }}</span>
