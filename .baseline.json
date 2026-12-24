@@ -1,4 +1,7 @@
 {
   "raw_subscribe": 98,
-  "services_under_features": 0
+  "services_under_features": 0,
+  "components_over_200_lines": 4,
+  "core_imports_from_features": 0,
+  "http_direct_in_components": 1
 }
