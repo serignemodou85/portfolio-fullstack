@@ -1,3 +1,5 @@
+import re
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
@@ -62,3 +64,15 @@ def validate_doc_or_image(file):
     is_webp = header[:4] == b'RIFF' and header[8:12] == b'WEBP'
     if not (is_pdf or is_webp or any(header.startswith(sig) for sig in IMAGE_MAGIC - {b'RIFF'})):
         raise ValidationError("Le fichier doit être une image ou un PDF valide.")
+
+
+_DATA_URL_RE = re.compile(r'data:[^;]{1,50};base64,', re.IGNORECASE)
+
+
+def validate_no_data_urls(value: str) -> str:
+    if _DATA_URL_RE.search(value):
+        raise ValidationError(
+            "Le contenu ne doit pas embarquer d'images en base64 (data-URL). "
+            "Uploadez les images séparément."
+        )
+    return value

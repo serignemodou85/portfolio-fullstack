@@ -32,6 +32,13 @@ export class Login {
   readonly mfaCode = signal('');
   private readonly mfaInput = viewChild<ElementRef<HTMLInputElement>>('mfaInput');
 
+  // Modal mot de passe oublié
+  readonly showResetModal = signal(false);
+  readonly resetEmail = signal('');
+  readonly resetLoading = signal(false);
+  readonly resetError = signal<string | null>(null);
+  readonly resetSuccess = signal<string | null>(null);
+
   private readonly returnUrl: string;
 
   constructor() {
@@ -91,6 +98,41 @@ export class Login {
     this.mfaToken.set(null);
     this.mfaCode.set('');
     this.error.set(null);
+  }
+
+  openResetModal(): void {
+    this.showResetModal.set(true);
+    this.resetEmail.set('');
+    this.resetError.set(null);
+    this.resetSuccess.set(null);
+  }
+
+  closeResetModal(): void {
+    this.showResetModal.set(false);
+  }
+
+  onResetSubmit(): void {
+    if (this.resetLoading() || !this.resetEmail()) return;
+    this.resetLoading.set(true);
+    this.resetError.set(null);
+    this.resetSuccess.set(null);
+
+    this.authService.requestPasswordReset({ email: this.resetEmail() }).subscribe({
+      next: (res) => {
+        this.resetSuccess.set(res?.detail || 'Si ce compte existe, un email a ete envoye.');
+        this.resetLoading.set(false);
+      },
+      error: (err) => {
+        this.resetError.set(apiErrorMessage(err, 'Impossible d\'envoyer la demande.'));
+        this.resetLoading.set(false);
+      }
+    });
+  }
+
+  onOverlayClick(event: MouseEvent): void {
+    if ((event.target as HTMLElement).classList.contains('modal-overlay')) {
+      this.closeResetModal();
+    }
   }
 
   private isSafeReturnUrl(url: string): boolean {

@@ -80,7 +80,7 @@ export class SkillsAdmin implements OnInit {
   }
 
   loadAll(): void {
-    this.skillService.getCategories({ page_size: 1000 }).subscribe({
+    this.skillService.getCategories({ page_size: 100 }).subscribe({
       next: (items) => {
         this.categories.set(items);
         if (!this.skillForm.category && items[0]?.id) {
@@ -89,7 +89,7 @@ export class SkillsAdmin implements OnInit {
       },
       error: () => this.error.set('Erreur de chargement des catégories.')
     });
-    this.skillService.getSkills({ page_size: 1000 }).subscribe({
+    this.skillService.getSkills({ page_size: 100 }).subscribe({
       next: (items) => this.skills.set(items),
       error: () => this.error.set('Erreur de chargement des compétences.')
     });

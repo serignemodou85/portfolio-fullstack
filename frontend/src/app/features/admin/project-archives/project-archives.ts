@@ -50,7 +50,7 @@ export class ProjectArchives implements OnInit {
   loadArchivedProjects(): void {
     this.loading.set(true);
     this.error.set(false);
-    this.projectService.getProjects({ status: 'archived', page_size: 1000 }).subscribe({
+    this.projectService.getProjects({ status: 'archived', page_size: 100 }).subscribe({
       next: (projects) => {
         this.archivedProjects.set(projects);
         this.loading.set(false);

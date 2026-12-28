@@ -94,7 +94,7 @@
             </div>
           </div>
           <div class="form-row">
-            <a routerLink="/admin/reset-password" class="forgot-link">Mot de passe oublié ?</a>
+            <button type="button" class="forgot-link" (click)="openResetModal()">Mot de passe oublié ?</button>
           </div>
           <button type="submit" class="btn-submit" [disabled]="!loginForm.valid || loading()">
             @if (loading()) {
@@ -103,6 +103,10 @@
             {{ loading() ? 'Connexion...' : 'Se connecter' }}
           </button>
         </form>
+
+        <a routerLink="/" class="back-to-site">
+          ← Retour au site
+        </a>
       }
 
       @if (mfaToken()) {
@@ -140,3 +144,61 @@
   </div>
 
 </section>
+
+<!-- Modal mot de passe oublié -->
+@if (showResetModal()) {
+  <div class="modal-overlay" (click)="onOverlayClick($event)" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+    <div class="modal-card">
+      <button type="button" class="modal-close" (click)="closeResetModal()" aria-label="Fermer">
+        <app-icon name="x" [size]="18"></app-icon>
+      </button>
+
+      <div class="modal-icon-box">
+        <app-icon name="lock" [size]="22"></app-icon>
+      </div>
+
+      <h2 id="reset-title" class="modal-title">Mot de passe oublié</h2>
+      <p class="modal-desc">Entrez votre email admin. Un lien de réinitialisation sera envoyé si le compte existe.</p>
+
+      @if (resetError(); as err) {
+        <div class="alert-error" role="alert">
+          <app-icon name="alert" [size]="16"></app-icon>
+          {{ err }}
+        </div>
+      }
+
+      @if (resetSuccess(); as msg) {
+        <div class="alert-success" role="status">
+          <app-icon name="check" [size]="16"></app-icon>
+          {{ msg }}
+        </div>
+      } @else {
+        <form (ngSubmit)="onResetSubmit()" #resetForm="ngForm" novalidate class="modal-form">
+          <div class="field-group">
+            <label for="reset-email" class="field-label">Email</label>
+            <div class="field-input-wrap">
+              <app-icon class="field-icon" name="mail" [size]="18"></app-icon>
+              <input
+                type="email"
+                id="reset-email"
+                name="resetEmail"
+                class="field-input"
+                [(ngModel)]="resetEmail"
+                required
+                autocomplete="email"
+                placeholder="admin@example.com"
+                [disabled]="resetLoading()"
+              />
+            </div>
+          </div>
+          <button type="submit" class="btn-submit" [disabled]="!resetForm.valid || resetLoading()">
+            @if (resetLoading()) {
+              <span class="spinner"></span>
+            }
+            {{ resetLoading() ? 'Envoi...' : 'Envoyer le lien' }}
+          </button>
+        </form>
+      }
+    </div>
+  </div>
+}

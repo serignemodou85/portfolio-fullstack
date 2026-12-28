@@ -39,6 +39,7 @@ export class Home implements OnInit {
   readonly repos = signal<GithubRepo[]>([]);
   readonly ghUser = signal('');
   readonly loading = signal(true);
+  readonly error = signal(false);
   readonly placeholderImage = 'assets/placeholders/project.svg';
   readonly profileFallback = 'assets/images/cv.jpg';
 
@@ -127,7 +128,10 @@ export class Home implements OnInit {
         this.repos.set(data.github?.repos || []);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => {
+        this.error.set(true);
+        this.loading.set(false);
+      }
     });
   }
 

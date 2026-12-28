@@ -47,7 +47,7 @@ class ArticleViewSet(viewsets.ModelViewSet):
 
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['category', 'status', 'is_featured']
-    search_fields = ['title', 'excerpt', 'content']
+    search_fields = ['title', 'excerpt']
     ordering_fields = ['published_at', 'views_count']
 
     def get_queryset(self):

@@ -2,7 +2,7 @@
 from django.db import models
 from django.conf import settings
 from django.utils.text import slugify
-from portfolio_backend.validators import validate_image_file
+from portfolio_backend.validators import validate_image_file, validate_no_data_urls
 
 class Category(models.Model):
     """
@@ -65,7 +65,7 @@ class Article(models.Model):
         verbose_name="Extrait",
         help_text="Résumé court de l'article"
     )
-    content = models.TextField(verbose_name="Contenu")
+    content = models.TextField(verbose_name="Contenu", validators=[validate_no_data_urls])
     
     featured_image = models.ImageField(
         upload_to='blog/featured/',

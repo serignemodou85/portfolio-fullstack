@@ -2,6 +2,7 @@
 from rest_framework import serializers
 from .models import Category, Tag, Article
 from accounts.serializers import UserPublicSerializer
+from portfolio_backend.validators import validate_no_data_urls
 
 class CategorySerializer(serializers.ModelSerializer):
     """
@@ -59,6 +60,7 @@ class ArticleCreateUpdateSerializer(serializers.ModelSerializer):
     """
     Serializer pour créer/modifier un article
     """
+    content = serializers.CharField(validators=[validate_no_data_urls])
     tags_ids = serializers.ListField(
         child=serializers.IntegerField(),
         write_only=True,

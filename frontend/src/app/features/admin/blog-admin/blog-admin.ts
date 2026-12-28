@@ -1,5 +1,5 @@
 // src/app/features/admin/blog-admin/blog-admin.ts
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -74,6 +74,8 @@ export class BlogAdmin implements OnInit {
     compare: nameCompare,
   });
 
+  readonly articleListRef = viewChild<ElementRef>('articleList');
+
   readonly articleTable = tableState<ArticleList, ArticleSort>(this.articles, {
     sort: 'date_desc',
     searchIn: a => [a.title, a.excerpt, a.category_name],
@@ -91,15 +93,15 @@ export class BlogAdmin implements OnInit {
 
   loadAll(): void {
     this.loading.set(true);
-    this.blogService.getCategories({ page_size: 1000 }).subscribe({
+    this.blogService.getCategories({ page_size: 100 }).subscribe({
       next: (items) => this.categories.set(items),
       error: () => this.error.set('Erreur de chargement des catégories.')
     });
-    this.blogService.getTags({ page_size: 1000 }).subscribe({
+    this.blogService.getTags({ page_size: 100 }).subscribe({
       next: (items) => this.tags.set(items),
       error: () => this.error.set('Erreur de chargement des tags.')
     });
-    this.blogService.getArticles({ page_size: 1000 }).subscribe({
+    this.blogService.getArticles({ page_size: 100 }).subscribe({
       next: (items) => {
         this.articles.set(items);
         this.loading.set(false);
@@ -187,6 +189,20 @@ export class BlogAdmin implements OnInit {
     this.featuredImage = (event.target as HTMLInputElement).files?.[0] ?? null;
   }
 
+  private static readonly DATA_URL_RE = /data:[^;]{1,50};base64,[A-Za-z0-9+/=]+/gi;
+
+  stripDataUrls(event: ClipboardEvent): void {
+    const text = event.clipboardData?.getData('text/plain');
+    if (!text || !BlogAdmin.DATA_URL_RE.test(text)) return;
+    event.preventDefault();
+    const clean = text.replace(BlogAdmin.DATA_URL_RE, '[image retirée]');
+    const target = event.target as HTMLTextAreaElement;
+    const start = target.selectionStart;
+    const end = target.selectionEnd;
+    this.articleForm.content =
+      this.articleForm.content.substring(0, start) + clean + this.articleForm.content.substring(end);
+  }
+
   toggleTag(tagId: number, checked: boolean): void {
     const ids = this.articleForm.tags_ids.filter(id => id !== tagId);
     this.articleForm.tags_ids = checked ? [...ids, tagId] : ids;
@@ -212,6 +228,7 @@ export class BlogAdmin implements OnInit {
         this.toastService.success(slug ? 'Article mis à jour.' : 'Article créé.');
         this.resetArticleForm();
         this.loadAll();
+        setTimeout(() => this.articleListRef()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' }));
       },
       error: (err) => this.error.set(apiErrorMessage(err, 'Erreur lors de la sauvegarde de l\'article.'))
     });

@@ -44,7 +44,7 @@
         </figure>
       }
 
-      <div class="prose">{{ a.content }}</div>
+      <div class="prose" [innerHTML]="a.content | safeMarkdown"></div>
 
       <footer class="article-footer">
         @if (a.tags.length) {

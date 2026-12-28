@@ -30,8 +30,8 @@ def home_payload(request):
     if data is not None:
         return Response(data)
 
-    projects = Project.objects.exclude(status='archived').order_by('-created_at')[:50]
-    articles = Article.objects.filter(status='published', is_featured=True).order_by('-published_at')[:6]
+    projects = Project.objects.select_related('created_by').exclude(status='archived').order_by('-created_at')[:50]
+    articles = Article.objects.select_related('author', 'category').prefetch_related('tags').filter(status='published', is_featured=True).order_by('-published_at')[:6]
     experiences = Experience.objects.all().order_by('-start_date')[:100]
     testimonials = Testimonial.objects.filter(is_published=True).order_by('order')
     categories = SkillCategory.objects.prefetch_related('skills').order_by('order')

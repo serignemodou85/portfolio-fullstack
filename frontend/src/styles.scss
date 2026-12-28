@@ -295,7 +295,7 @@ a {
 .home-hero {
   position: relative;
   padding: var(--space-16) 0 var(--space-12);
-  overflow: hidden;
+  overflow: clip;
 }
 
 /* Fond quadrillé discret, estompé vers les bords : rappel "data" sans bruit visuel. */

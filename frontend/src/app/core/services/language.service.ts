@@ -456,6 +456,7 @@ const T: Record<string, Record<Lang, string>> = {
 
   // ── Accueil : nouvelles sections ─────────────────────────────────────────────
   'home.current':                   { fr: 'Actuellement :',                     en: 'Currently:'                  },
+  'home.error':                     { fr: 'Impossible de charger le contenu. Réessayez dans un instant.', en: 'Could not load content. Please try again shortly.' },
   'home.pipe.title':                { fr: 'De la donnée brute à la décision',   en: 'From raw data to decisions'  },
   'home.pipe.status':               { fr: 'En production',                      en: 'In production'               },
   'home.pipe.sources':              { fr: 'Collecte',                           en: 'Ingestion'                   },

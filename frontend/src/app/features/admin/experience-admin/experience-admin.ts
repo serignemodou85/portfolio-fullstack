@@ -69,7 +69,7 @@ export class ExperienceAdmin implements OnInit {
 
   loadExperiences(): void {
     // Une session expirée est gérée par l'intercepteur d'auth (redirection vers le login).
-    this.experienceService.getExperiences({ page_size: 1000 }).subscribe({
+    this.experienceService.getExperiences({ page_size: 100 }).subscribe({
       next: (items) => this.experiences.set(items),
       error: (err) => this.error.set(apiErrorMessage(err, 'Impossible de charger les expériences.'))
     });

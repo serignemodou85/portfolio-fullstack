@@ -209,7 +209,7 @@
 
         <div class="field">
           <label for="art_content">{{ lang.t('admin.form.content') }}</label>
-          <textarea id="art_content" [(ngModel)]="articleForm.content" name="art_content" rows="9"></textarea>
+          <textarea id="art_content" [(ngModel)]="articleForm.content" name="art_content" rows="9" (paste)="stripDataUrls($event)"></textarea>
         </div>
 
         <div class="grid three">
@@ -280,7 +280,7 @@
     </section>
 
     <!-- ── Liste des articles ──────────────────────────────────────────── -->
-    <section class="panel">
+    <section class="panel" #articleList>
       <div class="panel-head">
         <h2>{{ lang.t('admin.blog.th.article') }}s</h2>
         <span class="panel-meta">

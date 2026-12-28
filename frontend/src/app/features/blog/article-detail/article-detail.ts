@@ -9,11 +9,12 @@ import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { SafeMarkdownPipe } from '../../../shared/pipes/safe-markdown.pipe';
 
 @Component({
   selector: 'app-article-detail',
   standalone: true,
-  imports: [DatePipe, RouterLink, IconComponent],
+  imports: [DatePipe, RouterLink, IconComponent, SafeMarkdownPipe],
   templateUrl: './article-detail.html',
   styleUrl: './article-detail.scss'
 })
