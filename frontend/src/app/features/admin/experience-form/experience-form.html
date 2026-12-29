@@ -1,0 +1,93 @@
+<app-admin-shell>
+  <div class="admin-page">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">{{ lang.t('admin.eyebrow.content') }}</p>
+        <h1>{{ lang.t(isEditMode() ? 'admin.exp.form.edit' : 'admin.exp.form.new') }}</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-icon btn-outline" (click)="onCancel()" [disabled]="loading()" title="Retour">
+          <app-icon name="arrow-left" [size]="18"></app-icon>
+        </button>
+      </div>
+    </header>
+
+    <section class="form-card">
+      <form (ngSubmit)="submit()">
+        <div class="grid three">
+          <div class="field">
+            <label for="exp_type">{{ lang.t('admin.field.type') }}</label>
+            <select id="exp_type" [(ngModel)]="formData.type" name="type" (ngModelChange)="onTypeChange()" required>
+              <option value="work">{{ lang.t('exp.type.work') }}</option>
+              <option value="education">{{ lang.t('exp.type.education') }}</option>
+              <option value="certification">{{ lang.t('exp.type.certification') }}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="exp_title">{{ lang.t('admin.form.title') }}</label>
+            <input id="exp_title" type="text" [(ngModel)]="formData.title" name="title" autocomplete="organization-title" required />
+          </div>
+          <div class="field">
+            <label for="exp_company">{{ lang.t('admin.field.company') }}</label>
+            <input id="exp_company" type="text" [(ngModel)]="formData.company" name="company" autocomplete="organization" required />
+          </div>
+        </div>
+
+        <div class="grid three">
+          <div class="field">
+            <label for="exp_location">{{ lang.t('admin.field.location') }}</label>
+            <input id="exp_location" type="text" [(ngModel)]="formData.location" name="location" autocomplete="address-level2" />
+          </div>
+          <div class="field">
+            <label for="exp_start_date">{{ lang.t('admin.field.start_date') }}</label>
+            <input id="exp_start_date" type="date" [(ngModel)]="formData.start_date" name="start_date" required />
+          </div>
+          <div class="field">
+            <label for="exp_end_date">{{ lang.t('admin.field.end_date') }}</label>
+            <input id="exp_end_date" type="date" [(ngModel)]="formData.end_date" name="end_date" [disabled]="formData.is_current" />
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="field">
+            <label for="exp_order">{{ lang.t('admin.field.display_order') }}</label>
+            <input id="exp_order" type="number" [(ngModel)]="formData.order" name="order" min="0" />
+          </div>
+          @if (formData.type !== 'certification') {
+            <div class="field">
+              <label for="exp_logo">{{ lang.t('admin.field.logo') }}</label>
+              <input id="exp_logo" type="file" accept="image/*" (change)="onFileSelected($event)" />
+            </div>
+          }
+          @if (formData.type === 'certification') {
+            <div class="field">
+              <label for="exp_certificate">{{ lang.t('admin.field.certificate') }}</label>
+              <input id="exp_certificate" type="file" accept=".pdf,image/*" (change)="onCertificateSelected($event)" />
+              <p class="field-help">{{ lang.t('admin.field.cert_help') }}</p>
+            </div>
+          }
+        </div>
+
+        <div class="field">
+          <label for="exp_description">{{ lang.t('admin.form.description') }}</label>
+          <textarea id="exp_description" [(ngModel)]="formData.description" name="description" rows="4" autocomplete="off" required></textarea>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" [(ngModel)]="formData.is_current" name="is_current" />
+          <span>{{ lang.t('admin.field.is_current') }}</span>
+        </label>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">
+            {{ lang.t(isEditMode() ? 'admin.form.update' : 'admin.btn.add') }}
+          </button>
+          <button class="btn btn-soft" type="button" (click)="onCancel()">{{ lang.t('admin.form.cancel') }}</button>
+        </div>
+      </form>
+      @if (error(); as error) {
+        <div class="alert alert-error" role="alert">{{ error }}</div>
+      }
+    </section>
+  </div>
+</app-admin-shell>

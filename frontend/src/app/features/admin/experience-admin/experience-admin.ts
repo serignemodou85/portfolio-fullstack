@@ -1,5 +1,4 @@
-// src/app/features/admin/experience-admin/experience-admin.ts
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -16,18 +15,6 @@ import { byDate, byText, tableState } from '../../../core/utils/table-state';
 
 type SortKey = 'start_date_desc' | 'start_date_asc' | 'title_asc' | 'title_desc' | 'order_asc';
 
-const emptyForm = () => ({
-  type: 'work' as ExperienceItem['type'],
-  title: '',
-  company: '',
-  location: '',
-  description: '',
-  start_date: '',
-  end_date: '',
-  is_current: false,
-  order: 0
-});
-
 @Component({
   selector: 'app-experience-admin',
   standalone: true,
@@ -42,14 +29,14 @@ export class ExperienceAdmin implements OnInit {
   lang = inject(LanguageService);
 
   readonly experiences = signal<ExperienceItem[]>([]);
-  readonly editingId = signal<number | null>(null);
-  readonly saving = signal(false);
+  readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
-  /** Modèle du formulaire (template-driven, lié par ngModel). */
-  formData = emptyForm();
-  companyLogo: File | null = null;
-  certificateFile: File | null = null;
+  readonly stats = {
+    total: computed(() => this.experiences().length),
+    active: computed(() => this.experiences().filter(e => !e.is_archived).length),
+    archived: computed(() => this.experiences().filter(e => e.is_archived).length),
+  };
 
   readonly table = tableState<ExperienceItem, SortKey>(this.experiences, {
     sort: 'start_date_desc',
@@ -64,103 +51,24 @@ export class ExperienceAdmin implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadExperiences();
+    this.load();
   }
 
-  loadExperiences(): void {
-    // Une session expirée est gérée par l'intercepteur d'auth (redirection vers le login).
+  load(): void {
+    this.loading.set(true);
     this.experienceService.getExperiences({ page_size: 100 }).subscribe({
-      next: (items) => this.experiences.set(items),
-      error: (err) => this.error.set(apiErrorMessage(err, 'Impossible de charger les expériences.'))
-    });
-  }
-
-  startEdit(item: ExperienceItem): void {
-    this.editingId.set(item.id);
-    this.companyLogo = null;
-    this.certificateFile = null;
-    this.formData = {
-      type: item.type,
-      title: item.title,
-      company: item.company,
-      location: item.location || '',
-      description: item.description,
-      start_date: item.start_date,
-      end_date: item.end_date || '',
-      is_current: item.is_current,
-      order: item.order
-    };
-  }
-
-  resetForm(): void {
-    this.editingId.set(null);
-    this.formData = emptyForm();
-    this.companyLogo = null;
-    this.certificateFile = null;
-  }
-
-  onFileSelected(event: Event): void {
-    this.companyLogo = (event.target as HTMLInputElement).files?.[0] ?? null;
-  }
-
-  onCertificateSelected(event: Event): void {
-    this.certificateFile = (event.target as HTMLInputElement).files?.[0] ?? null;
-  }
-
-  onTypeChange(): void {
-    if (this.formData.type === 'certification') {
-      this.companyLogo = null;
-    } else {
-      this.certificateFile = null;
-    }
-  }
-
-  submit(): void {
-    const f = this.formData;
-    if (!f.title || !f.company || !f.start_date || !f.description.trim()) {
-      this.error.set('Titre, entreprise, date de début et description sont obligatoires.');
-      return;
-    }
-    if (f.is_current) {
-      f.end_date = '';
-    }
-
-    this.saving.set(true);
-    this.error.set(null);
-    const payload = new FormData();
-    Object.entries(f).forEach(([key, value]) => {
-      if (value !== null && value !== '') {
-        payload.append(key, String(value));
-      }
-    });
-    if (this.companyLogo) {
-      payload.append('company_logo', this.companyLogo);
-    }
-    if (this.certificateFile) {
-      payload.append('certificate_file', this.certificateFile);
-    }
-
-    const id = this.editingId();
-    const request$ = id
-      ? this.experienceService.updateExperience(id, payload)
-      : this.experienceService.createExperience(payload);
-
-    request$.subscribe({
-      next: () => {
-        this.toastService.success(id ? 'Expérience mise à jour.' : 'Expérience ajoutée.');
-        this.loadExperiences();
-        this.resetForm();
-        this.saving.set(false);
+      next: (items) => {
+        this.experiences.set(items);
+        this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(apiErrorMessage(err, 'Erreur lors de la sauvegarde.'));
-        this.saving.set(false);
+        this.error.set(apiErrorMessage(err, 'Impossible de charger les expériences.'));
+        this.loading.set(false);
       }
     });
   }
 
   archiveExperience(exp: ExperienceItem): void {
-    const action = exp.is_archived ? 'restore' : 'archive';
     this.confirmService.confirm({
       title: exp.is_archived ? 'Restaurer l\'expérience' : 'Archiver l\'expérience',
       message: exp.is_archived
@@ -175,9 +83,9 @@ export class ExperienceAdmin implements OnInit {
       req$.subscribe({
         next: () => {
           this.toastService.success(exp.is_archived ? 'Expérience restaurée.' : 'Expérience archivée.');
-          this.loadExperiences();
+          this.load();
         },
-        error: (err) => this.toastService.error(apiErrorMessage(err, `Erreur lors de l'${action}.`))
+        error: (err) => this.toastService.error(apiErrorMessage(err, 'Erreur lors de l\'opération.'))
       });
     });
   }
@@ -186,7 +94,8 @@ export class ExperienceAdmin implements OnInit {
     this.confirmService.confirm({
       title: 'Supprimer l\'expérience',
       message: `Supprimer "${exp.title}" ? Cette action est irréversible.`,
-      confirmLabel: 'Supprimer'
+      confirmLabel: 'Supprimer',
+      danger: true
     }).subscribe(confirmed => {
       if (!confirmed) return;
       this.experienceService.deleteExperience(exp.id).subscribe({

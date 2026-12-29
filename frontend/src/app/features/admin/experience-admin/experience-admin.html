@@ -6,91 +6,25 @@
         <h1>{{ lang.t('admin.nav.experiences') }}</h1>
         <p class="subtitle">{{ lang.t('admin.exp.subtitle') }}</p>
       </div>
-      <a routerLink="/admin/dashboard" class="btn btn-icon btn-outline" title="Retour">
-        <app-icon name="arrow-left" [size]="18"></app-icon>
+      <a routerLink="/admin/experiences/new" class="btn btn-primary">
+        <app-icon name="plus" [size]="16"></app-icon>
+        Ajouter
       </a>
     </header>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2>{{ lang.t(editingId() ? 'admin.exp.form.edit' : 'admin.exp.form.new') }}</h2>
-      </div>
-
-      <form (ngSubmit)="submit()">
-        <div class="grid three">
-          <div class="field">
-            <label for="exp_type">{{ lang.t('admin.field.type') }}</label>
-            <select id="exp_type" [(ngModel)]="formData.type" name="type" (ngModelChange)="onTypeChange()" required>
-              <option value="work">{{ lang.t('exp.type.work') }}</option>
-              <option value="education">{{ lang.t('exp.type.education') }}</option>
-              <option value="certification">{{ lang.t('exp.type.certification') }}</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="exp_title">{{ lang.t('admin.form.title') }}</label>
-            <input id="exp_title" type="text" [(ngModel)]="formData.title" name="title" autocomplete="organization-title" required />
-          </div>
-          <div class="field">
-            <label for="exp_company">{{ lang.t('admin.field.company') }}</label>
-            <input id="exp_company" type="text" [(ngModel)]="formData.company" name="company" autocomplete="organization" required />
-          </div>
-        </div>
-
-        <div class="grid three">
-          <div class="field">
-            <label for="exp_location">{{ lang.t('admin.field.location') }}</label>
-            <input id="exp_location" type="text" [(ngModel)]="formData.location" name="location" autocomplete="address-level2" />
-          </div>
-          <div class="field">
-            <label for="exp_start_date">{{ lang.t('admin.field.start_date') }}</label>
-            <input id="exp_start_date" type="date" [(ngModel)]="formData.start_date" name="start_date" required />
-          </div>
-          <div class="field">
-            <label for="exp_end_date">{{ lang.t('admin.field.end_date') }}</label>
-            <input id="exp_end_date" type="date" [(ngModel)]="formData.end_date" name="end_date" [disabled]="formData.is_current" />
-          </div>
-        </div>
-
-        <div class="grid two">
-          <div class="field">
-            <label for="exp_order">{{ lang.t('admin.field.display_order') }}</label>
-            <input id="exp_order" type="number" [(ngModel)]="formData.order" name="order" min="0" />
-          </div>
-          @if (formData.type !== 'certification') {
-            <div class="field">
-              <label for="exp_logo">{{ lang.t('admin.field.logo') }}</label>
-              <input id="exp_logo" type="file" accept="image/*" (change)="onFileSelected($event)" />
-            </div>
-          }
-          @if (formData.type === 'certification') {
-            <div class="field">
-              <label for="exp_certificate">{{ lang.t('admin.field.certificate') }}</label>
-              <input id="exp_certificate" type="file" accept=".pdf,image/*" (change)="onCertificateSelected($event)" />
-              <p class="field-help">{{ lang.t('admin.field.cert_help') }}</p>
-            </div>
-          }
-        </div>
-
-        <div class="field">
-          <label for="exp_description">{{ lang.t('admin.form.description') }}</label>
-          <textarea id="exp_description" [(ngModel)]="formData.description" name="description" rows="4" autocomplete="off" required></textarea>
-        </div>
-
-        <label class="check">
-          <input type="checkbox" [(ngModel)]="formData.is_current" name="is_current" />
-          <span>{{ lang.t('admin.field.is_current') }}</span>
-        </label>
-
-        <div class="actions">
-          <button class="btn btn-primary" type="submit" [disabled]="saving()">
-            {{ lang.t(editingId() ? 'admin.form.update' : 'admin.btn.add') }}
-          </button>
-          <button class="btn btn-soft" type="button" (click)="resetForm()">{{ lang.t('admin.form.cancel') }}</button>
-        </div>
-      </form>
-      @if (error(); as error) {
-        <div class="alert alert-error" role="alert">{{ error }}</div>
-      }
+    <section class="stats-strip">
+      <article class="stat-card">
+        <p class="stat-label">Total</p>
+        <p class="stat-value">{{ stats.total() }}</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">Actifs</p>
+        <p class="stat-value">{{ stats.active() }}</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">Archivés</p>
+        <p class="stat-value">{{ stats.archived() }}</p>
+      </article>
     </section>
 
     <section class="panel">
@@ -162,9 +96,9 @@
                   </td>
                   <td>
                     <div class="row-actions">
-                      <button type="button" class="btn btn-icon btn-soft" (click)="startEdit(exp)" [title]="lang.t('admin.action.edit')">
+                      <a [routerLink]="['/admin/experiences/edit', exp.id]" class="btn btn-icon btn-soft" [title]="lang.t('admin.action.edit')">
                         <app-icon name="edit" [size]="16"></app-icon>
-                      </button>
+                      </a>
                       <button type="button" class="btn btn-icon btn-soft" (click)="archiveExperience(exp)" [title]="exp.is_archived ? 'Restaurer' : 'Archiver'">
                         <app-icon [name]="exp.is_archived ? 'rotate-ccw' : 'archive'" [size]="16"></app-icon>
                       </button>
@@ -174,12 +108,20 @@
                     </div>
                   </td>
                 </tr>
+              } @empty {
+                <tr><td colspan="6" class="empty-cell">{{ lang.t('admin.empty.search') }}</td></tr>
               }
             </tbody>
           </table>
         </div>
-      } @else {
-        <div class="empty-state">{{ lang.t('admin.exp.empty') }}</div>
+      } @else if (!loading()) {
+        <div class="empty-state">
+          <p>{{ lang.t('admin.exp.empty') }}</p>
+          <a routerLink="/admin/experiences/new" class="btn btn-primary">
+            <app-icon name="plus" [size]="16"></app-icon>
+            Ajouter
+          </a>
+        </div>
       }
 
       <app-pager [table]="table"></app-pager>

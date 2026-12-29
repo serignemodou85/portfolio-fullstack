@@ -1,53 +1,6 @@
-// Composants génériques : voir src/styles/_admin.scss.
-
 .layout {
   display: grid;
   gap: var(--space-5);
-}
-
-.icon-input {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.icon-preview {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--a-line-strong);
-  background: var(--a-accent-soft);
-  color: var(--a-accent);
-}
-
-.icon-chips {
-  margin-top: var(--space-2);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: 2px var(--space-2);
-  border: 1px solid var(--a-line-strong);
-  border-radius: var(--radius-full);
-  background: var(--a-panel);
-  color: var(--a-text);
-  font: inherit;
-  font-size: var(--text-xs);
-  cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
-
-  &:hover {
-    border-color: var(--a-accent);
-    color: var(--a-accent);
-  }
 }
 
 .data-table {

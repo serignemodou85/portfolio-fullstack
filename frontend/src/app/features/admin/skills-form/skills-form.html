@@ -1,0 +1,138 @@
+<app-admin-shell>
+  <div class="admin-page">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">{{ lang.t('admin.eyebrow.content') }}</p>
+        <h1>Ajouter des compétences</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-icon btn-outline" (click)="onCancel()" title="Retour">
+          <app-icon name="arrow-left" [size]="18"></app-icon>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="form-card">
+        <div class="panel-head">
+          <h2>{{ lang.t(editingCategoryId() ? 'admin.skills.cat.edit' : 'admin.skills.cat.new') }}</h2>
+        </div>
+
+        <form (ngSubmit)="submitCategory()">
+          <div class="field">
+            <label for="cat_name">{{ lang.t('admin.form.name') }}</label>
+            <input id="cat_name" type="text" [(ngModel)]="categoryForm.name" name="cat_name" (input)="onCategoryNameInput()" required />
+          </div>
+
+          <div class="field">
+            <label for="cat_icon">{{ lang.t('admin.field.icon') }}</label>
+            <div class="icon-input">
+              <span class="icon-preview">
+                <app-icon [name]="iconPreview(categoryForm.icon, categoryForm.name)" [size]="18"></app-icon>
+              </span>
+              <input
+                id="cat_icon"
+                type="text"
+                [(ngModel)]="categoryForm.icon"
+                name="cat_icon"
+                placeholder="code, database, cloud..."
+                list="icon-suggestions"
+                (blur)="normalizeCategoryIcon()"
+                />
+            </div>
+            <datalist id="icon-suggestions">
+              @for (icon of iconSuggestions; track icon) {
+                <option [value]="icon"></option>
+              }
+            </datalist>
+            <div class="icon-chips">
+              @for (icon of iconSuggestions; track icon) {
+                <button type="button" class="chip" (click)="categoryForm.icon = icon">
+                  <app-icon [name]="icon" [size]="14"></app-icon>
+                  <span>{{ icon }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cat_order">{{ lang.t('admin.field.order') }}</label>
+            <input id="cat_order" type="number" [(ngModel)]="categoryForm.order" name="cat_order" min="0" />
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">
+              {{ lang.t(editingCategoryId() ? 'admin.form.update' : 'admin.skills.cat.create') }}
+            </button>
+            <button class="btn btn-soft" type="button" (click)="resetCategory()">{{ lang.t('admin.form.cancel') }}</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="form-card">
+        <div class="panel-head">
+          <h2>{{ lang.t(editingSkillId() ? 'admin.skills.skill.edit' : 'admin.skills.skill.new') }}</h2>
+        </div>
+
+        <form (ngSubmit)="submitSkill()">
+          <div class="grid two">
+            <div class="field">
+              <label for="skill_name">{{ lang.t('admin.form.name') }}</label>
+              <input id="skill_name" type="text" [(ngModel)]="skillForm.name" name="skill_name" required />
+            </div>
+            <div class="field">
+              <label for="skill_category">{{ lang.t('admin.form.category') }}</label>
+              <select id="skill_category" [(ngModel)]="skillForm.category" name="skill_category" [disabled]="!categories().length" required>
+                <option [ngValue]="null" disabled>{{ lang.t('admin.skills.select_cat') }}</option>
+                @for (cat of categories(); track cat.id) {
+                  <option [ngValue]="cat.id ?? null">{{ cat.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="grid three">
+            <div class="field">
+              <label for="skill_proficiency">{{ lang.t('admin.field.level') }}</label>
+              <select id="skill_proficiency" [(ngModel)]="skillForm.proficiency" name="skill_proficiency">
+                @for (level of levels; track level) {
+                  <option [ngValue]="level">{{ lang.t('admin.skills.level.' + level) }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label for="skill_percentage">{{ lang.t('admin.field.percentage') }}</label>
+              <input id="skill_percentage" type="number" [(ngModel)]="skillForm.percentage" name="skill_percentage" min="0" max="100" />
+            </div>
+            <div class="field">
+              <label for="skill_years">{{ lang.t('admin.field.years_exp') }}</label>
+              <input id="skill_years" type="number" [(ngModel)]="skillForm.years_of_experience" name="skill_years" step="0.1" min="0" />
+            </div>
+          </div>
+
+          <div class="grid two">
+            <div class="field">
+              <label for="skill_icon">{{ lang.t('admin.field.icon') }}</label>
+              <input id="skill_icon" type="text" [(ngModel)]="skillForm.icon" name="skill_icon" />
+            </div>
+            <div class="field">
+              <label for="skill_order">{{ lang.t('admin.field.order') }}</label>
+              <input id="skill_order" type="number" [(ngModel)]="skillForm.order" name="skill_order" min="0" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" type="submit" [disabled]="!categories().length && !editingSkillId()">
+              {{ lang.t(editingSkillId() ? 'admin.form.update' : 'admin.skills.skill.create') }}
+            </button>
+            <button class="btn btn-soft" type="button" (click)="resetSkill()">{{ lang.t('admin.form.cancel') }}</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    @if (error(); as error) {
+      <div class="alert alert-error" role="alert">{{ error }}</div>
+    }
+  </div>
+</app-admin-shell>
