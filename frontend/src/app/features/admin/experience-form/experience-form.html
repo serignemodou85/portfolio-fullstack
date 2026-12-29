@@ -3,10 +3,10 @@
     <header class="page-header">
       <div>
         <p class="eyebrow">{{ lang.t('admin.eyebrow.content') }}</p>
-        <h1>{{ lang.t(isEditMode() ? 'admin.exp.form.edit' : 'admin.exp.form.new') }}</h1>
+        <h1>{{ lang.t('admin.exp.form.new') }}</h1>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn btn-icon btn-outline" (click)="onCancel()" [disabled]="loading()" title="Retour">
+        <button type="button" class="btn btn-icon btn-outline" (click)="onCancel()" [disabled]="saving()" title="Retour">
           <app-icon name="arrow-left" [size]="18"></app-icon>
         </button>
       </div>
@@ -80,7 +80,7 @@
 
         <div class="actions">
           <button class="btn btn-primary" type="submit" [disabled]="saving()">
-            {{ lang.t(isEditMode() ? 'admin.form.update' : 'admin.btn.add') }}
+            {{ lang.t('admin.btn.add') }}
           </button>
           <button class="btn btn-soft" type="button" (click)="onCancel()">{{ lang.t('admin.form.cancel') }}</button>
         </div>

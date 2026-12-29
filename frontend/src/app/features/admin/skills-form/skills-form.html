@@ -15,7 +15,7 @@
     <div class="layout">
       <section class="form-card">
         <div class="panel-head">
-          <h2>{{ lang.t(editingCategoryId() ? 'admin.skills.cat.edit' : 'admin.skills.cat.new') }}</h2>
+          <h2>{{ lang.t('admin.skills.cat.new') }}</h2>
         </div>
 
         <form (ngSubmit)="submitCategory()">
@@ -62,16 +62,15 @@
 
           <div class="actions">
             <button class="btn btn-primary" type="submit">
-              {{ lang.t(editingCategoryId() ? 'admin.form.update' : 'admin.skills.cat.create') }}
+              {{ lang.t('admin.skills.cat.create') }}
             </button>
-            <button class="btn btn-soft" type="button" (click)="resetCategory()">{{ lang.t('admin.form.cancel') }}</button>
           </div>
         </form>
       </section>
 
       <section class="form-card">
         <div class="panel-head">
-          <h2>{{ lang.t(editingSkillId() ? 'admin.skills.skill.edit' : 'admin.skills.skill.new') }}</h2>
+          <h2>{{ lang.t('admin.skills.skill.new') }}</h2>
         </div>
 
         <form (ngSubmit)="submitSkill()">
@@ -122,10 +121,9 @@
           </div>
 
           <div class="actions">
-            <button class="btn btn-primary" type="submit" [disabled]="!categories().length && !editingSkillId()">
-              {{ lang.t(editingSkillId() ? 'admin.form.update' : 'admin.skills.skill.create') }}
+            <button class="btn btn-primary" type="submit" [disabled]="!categories().length">
+              {{ lang.t('admin.skills.skill.create') }}
             </button>
-            <button class="btn btn-soft" type="button" (click)="resetSkill()">{{ lang.t('admin.form.cancel') }}</button>
           </div>
         </form>
       </section>

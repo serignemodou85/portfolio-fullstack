@@ -1,12 +1,14 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink, NavigationEnd } from '@angular/router';
 import { ExperienceService } from '../../../core/services/experience.service';
 import { ExperienceItem } from '../../../core/models/experience.model';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { AdminShell } from '../../../shared/components/admin-shell/admin-shell';
 import { PagerComponent } from '../../../shared/components/pager/pager.component';
+import { EditModalComponent } from '../../../shared/components/edit-modal/edit-modal.component';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { LanguageService } from '../../../core/services/language.service';
@@ -18,7 +20,7 @@ type SortKey = 'start_date_desc' | 'start_date_asc' | 'title_asc' | 'title_desc'
 @Component({
   selector: 'app-experience-admin',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink, IconComponent, AdminShell, PagerComponent],
+  imports: [DatePipe, FormsModule, RouterLink, IconComponent, AdminShell, PagerComponent, EditModalComponent],
   templateUrl: './experience-admin.html',
   styleUrl: './experience-admin.scss'
 })
@@ -26,6 +28,8 @@ export class ExperienceAdmin implements OnInit {
   private experienceService = inject(ExperienceService);
   private toastService = inject(ToastService);
   private confirmService = inject(ConfirmService);
+  private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
   lang = inject(LanguageService);
 
   readonly experiences = signal<ExperienceItem[]>([]);
@@ -50,8 +54,21 @@ export class ExperienceAdmin implements OnInit {
     })[sort],
   });
 
+  // ── Modal d'édition ──
+  readonly editModalOpen = signal(false);
+  readonly editSaving = signal(false);
+  private editId: number | null = null;
+  editForm = this.emptyForm();
+  editLogo: File | null = null;
+  editCertificate: File | null = null;
+
   ngOnInit(): void {
     this.load();
+    this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
+      if (event instanceof NavigationEnd && event.urlAfterRedirects === '/admin/experiences') {
+        this.load();
+      }
+    });
   }
 
   load(): void {
@@ -64,6 +81,69 @@ export class ExperienceAdmin implements OnInit {
       error: (err) => {
         this.error.set(apiErrorMessage(err, 'Impossible de charger les expériences.'));
         this.loading.set(false);
+      }
+    });
+  }
+
+  openEdit(exp: ExperienceItem): void {
+    this.editId = exp.id;
+    this.editForm = {
+      type: exp.type,
+      title: exp.title,
+      company: exp.company,
+      location: exp.location || '',
+      description: exp.description,
+      start_date: exp.start_date,
+      end_date: exp.end_date || '',
+      is_current: exp.is_current,
+      order: exp.order
+    };
+    this.editLogo = null;
+    this.editCertificate = null;
+    this.error.set(null);
+    this.editModalOpen.set(true);
+  }
+
+  closeEdit(): void {
+    this.editModalOpen.set(false);
+    this.editId = null;
+  }
+
+  onEditFileSelected(event: Event): void {
+    this.editLogo = (event.target as HTMLInputElement).files?.[0] ?? null;
+  }
+
+  onEditCertificateSelected(event: Event): void {
+    this.editCertificate = (event.target as HTMLInputElement).files?.[0] ?? null;
+  }
+
+  submitEdit(): void {
+    const f = this.editForm;
+    if (!f.title || !f.company || !f.start_date || !f.description.trim()) {
+      this.error.set('Titre, entreprise, date de début et description sont obligatoires.');
+      return;
+    }
+    if (f.is_current) f.end_date = '';
+
+    this.editSaving.set(true);
+    this.error.set(null);
+    const payload = new FormData();
+    Object.entries(f).forEach(([key, value]) => {
+      if (value !== null && value !== '') payload.append(key, String(value));
+    });
+    if (this.editLogo) payload.append('company_logo', this.editLogo);
+    if (this.editCertificate) payload.append('certificate_file', this.editCertificate);
+
+    this.experienceService.updateExperience(this.editId!, payload).subscribe({
+      next: () => {
+        this.toastService.success('Expérience mise à jour.');
+        this.editSaving.set(false);
+        this.closeEdit();
+        this.load();
+      },
+      error: (err) => {
+        this.error.set(apiErrorMessage(err, 'Erreur lors de la sauvegarde.'));
+        this.editSaving.set(false);
       }
     });
   }
@@ -106,5 +186,19 @@ export class ExperienceAdmin implements OnInit {
         error: (err) => this.toastService.error(apiErrorMessage(err, 'Erreur lors de la suppression.'))
       });
     });
+  }
+
+  private emptyForm() {
+    return {
+      type: 'work' as ExperienceItem['type'],
+      title: '',
+      company: '',
+      location: '',
+      description: '',
+      start_date: '',
+      end_date: '',
+      is_current: false,
+      order: 0
+    };
   }
 }

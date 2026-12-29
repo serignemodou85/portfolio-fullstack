@@ -93,10 +93,6 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/experience-form/experience-form').then(m => m.ExperienceForm)
       },
       {
-        path: 'experiences/edit/:id',
-        loadComponent: () => import('./features/admin/experience-form/experience-form').then(m => m.ExperienceForm)
-      },
-      {
         path: 'skills',
         loadComponent: () => import('./features/admin/skills-admin/skills-admin').then(m => m.SkillsAdmin)
       },
@@ -118,10 +114,6 @@ export const routes: Routes = [
       },
       {
         path: 'testimonials/new',
-        loadComponent: () => import('./features/admin/testimonial-form/testimonial-form').then(m => m.TestimonialForm)
-      },
-      {
-        path: 'testimonials/edit/:id',
         loadComponent: () => import('./features/admin/testimonial-form/testimonial-form').then(m => m.TestimonialForm)
       },
       {

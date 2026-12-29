@@ -6,10 +6,15 @@
         <h1>{{ lang.t('admin.nav.testimonials') }}</h1>
         <p class="subtitle">{{ lang.t('tst.subtitle') }}</p>
       </div>
-      <a routerLink="/admin/testimonials/new" class="btn btn-primary">
-        <app-icon name="plus" [size]="16"></app-icon>
-        Ajouter
-      </a>
+      <div class="header-actions">
+        <a routerLink="/admin/testimonials/new" class="btn btn-primary">
+          <app-icon name="plus" [size]="16"></app-icon>
+          Ajouter
+        </a>
+        <a routerLink="/admin/dashboard" class="btn btn-icon btn-outline" title="Retour">
+          <app-icon name="arrow-left" [size]="18"></app-icon>
+        </a>
+      </div>
     </header>
 
     <section class="stats-strip">
@@ -94,9 +99,9 @@
                 <button type="button" class="btn btn-soft" (click)="togglePublished(item)">
                   {{ lang.t(item.is_published ? 'tst.action.unpublish' : 'tst.action.publish') }}
                 </button>
-                <a [routerLink]="['/admin/testimonials/edit', item.id]" class="btn btn-icon btn-soft" [title]="lang.t('admin.action.edit')">
+                <button type="button" class="btn btn-icon btn-soft" (click)="openEdit(item)" [title]="lang.t('admin.action.edit')">
                   <app-icon name="edit" [size]="16"></app-icon>
-                </a>
+                </button>
                 <button type="button" class="btn btn-icon btn-soft" (click)="archiveItem(item)" [title]="item.is_archived ? 'Restaurer' : 'Archiver'">
                   <app-icon [name]="item.is_archived ? 'rotate-ccw' : 'archive'" [size]="16"></app-icon>
                 </button>
@@ -114,4 +119,57 @@
       }
     </section>
   </div>
+
+  <!-- Modal d'édition -->
+  <app-edit-modal [title]="lang.t('tst.form.edit')" [open]="editModalOpen()" (closed)="closeEdit()">
+    <form (ngSubmit)="submitEdit()">
+      <div class="grid three">
+        <div class="field">
+          <label for="edit_name">{{ lang.t('tst.field.name') }} *</label>
+          <input id="edit_name" name="author_name" [(ngModel)]="editForm.author_name" required maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="edit_role">{{ lang.t('tst.field.role') }}</label>
+          <input id="edit_role" name="author_role" [(ngModel)]="editForm.author_role" maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="edit_company">{{ lang.t('tst.field.company') }}</label>
+          <input id="edit_company" name="company" [(ngModel)]="editForm.company" maxlength="120" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="edit_content">{{ lang.t('tst.field.content') }} *</label>
+        <textarea id="edit_content" name="content" rows="4" [(ngModel)]="editForm.content" required [maxlength]="maxLength"></textarea>
+        <p class="field-help">{{ editForm.content.length }} / {{ maxLength }}</p>
+      </div>
+
+      <div class="grid three">
+        <div class="field">
+          <label for="edit_linkedin">{{ lang.t('tst.field.linkedin') }}</label>
+          <input id="edit_linkedin" name="linkedin_url" type="url" [(ngModel)]="editForm.linkedin_url" />
+        </div>
+        <div class="field">
+          <label for="edit_avatar">{{ lang.t('tst.field.avatar') }}</label>
+          <input id="edit_avatar" type="file" accept="image/*" (change)="onEditAvatar($event)" />
+        </div>
+        <div class="field">
+          <label for="edit_order">{{ lang.t('admin.field.display_order') }}</label>
+          <input id="edit_order" name="order" type="number" min="0" [(ngModel)]="editForm.order" />
+        </div>
+      </div>
+
+      <label class="check publish-check">
+        <input type="checkbox" name="is_published" [(ngModel)]="editForm.is_published" />
+        <span>{{ lang.t('tst.field.published') }}</span>
+      </label>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="submit" [disabled]="editSaving() || !editForm.author_name.trim() || !editForm.content.trim()">
+          {{ lang.t('admin.form.update') }}
+        </button>
+        <button class="btn btn-soft" type="button" (click)="closeEdit()">{{ lang.t('admin.form.cancel') }}</button>
+      </div>
+    </form>
+  </app-edit-modal>
 </app-admin-shell>

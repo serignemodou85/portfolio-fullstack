@@ -90,6 +90,9 @@
                     <td>{{ cat.order }}</td>
                     <td>
                       <div class="row-actions">
+                        <button type="button" class="btn btn-icon btn-soft" (click)="openEditCat(cat)" [title]="lang.t('admin.action.edit')">
+                          <app-icon name="edit" [size]="16"></app-icon>
+                        </button>
                         <button type="button" class="btn btn-icon btn-soft" (click)="archiveCategory(cat)" [title]="cat.is_archived ? 'Restaurer' : 'Archiver'">
                           <app-icon [name]="cat.is_archived ? 'rotate-ccw' : 'archive'" [size]="16"></app-icon>
                         </button>
@@ -173,6 +176,9 @@
                     <td>{{ skill.years_of_experience }} {{ lang.t('skills.years') }}</td>
                     <td>
                       <div class="row-actions">
+                        <button type="button" class="btn btn-icon btn-soft" (click)="openEditSkill(skill)" [title]="lang.t('admin.action.edit')">
+                          <app-icon name="edit" [size]="16"></app-icon>
+                        </button>
                         <button type="button" class="btn btn-icon btn-soft" (click)="archiveSkill(skill)" [title]="skill.is_archived ? 'Restaurer' : 'Archiver'">
                           <app-icon [name]="skill.is_archived ? 'rotate-ccw' : 'archive'" [size]="16"></app-icon>
                         </button>
@@ -199,4 +205,91 @@
       <div class="alert alert-error" role="alert">{{ error }}</div>
     }
   </div>
+
+  <!-- Modal édition catégorie -->
+  <app-edit-modal title="Modifier la catégorie" [open]="editCatModalOpen()" (closed)="closeEditCat()">
+    <form (ngSubmit)="submitEditCat()">
+      <div class="field">
+        <label for="ecat_name">{{ lang.t('admin.form.name') }}</label>
+        <input id="ecat_name" type="text" [(ngModel)]="editCatForm.name" name="cat_name" (input)="onCatIconInput()" required />
+      </div>
+      <div class="field">
+        <label for="ecat_icon">{{ lang.t('admin.field.icon') }}</label>
+        <div class="icon-input">
+          <span class="icon-preview">
+            <app-icon [name]="iconPreview(editCatForm.icon, editCatForm.name)" [size]="18"></app-icon>
+          </span>
+          <input id="ecat_icon" type="text" [(ngModel)]="editCatForm.icon" name="cat_icon" placeholder="code, database, cloud..." (blur)="normalizeCatIcon()" />
+        </div>
+        <div class="icon-chips">
+          @for (icon of iconSuggestions; track icon) {
+            <button type="button" class="chip" (click)="editCatForm.icon = icon">
+              <app-icon [name]="icon" [size]="14"></app-icon>
+              <span>{{ icon }}</span>
+            </button>
+          }
+        </div>
+      </div>
+      <div class="field">
+        <label for="ecat_order">{{ lang.t('admin.field.order') }}</label>
+        <input id="ecat_order" type="number" [(ngModel)]="editCatForm.order" name="cat_order" min="0" />
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">{{ lang.t('admin.form.update') }}</button>
+        <button class="btn btn-soft" type="button" (click)="closeEditCat()">{{ lang.t('admin.form.cancel') }}</button>
+      </div>
+    </form>
+  </app-edit-modal>
+
+  <!-- Modal édition compétence -->
+  <app-edit-modal title="Modifier la compétence" [open]="editSkillModalOpen()" (closed)="closeEditSkill()">
+    <form (ngSubmit)="submitEditSkill()">
+      <div class="grid two">
+        <div class="field">
+          <label for="eskill_name">{{ lang.t('admin.form.name') }}</label>
+          <input id="eskill_name" type="text" [(ngModel)]="editSkillForm.name" name="skill_name" required />
+        </div>
+        <div class="field">
+          <label for="eskill_cat">{{ lang.t('admin.form.category') }}</label>
+          <select id="eskill_cat" [(ngModel)]="editSkillForm.category" name="skill_category" required>
+            @for (cat of categories(); track cat.id) {
+              <option [ngValue]="cat.id ?? null">{{ cat.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="grid three">
+        <div class="field">
+          <label for="eskill_prof">{{ lang.t('admin.field.level') }}</label>
+          <select id="eskill_prof" [(ngModel)]="editSkillForm.proficiency" name="skill_proficiency">
+            @for (level of levels; track level) {
+              <option [ngValue]="level">{{ lang.t('admin.skills.level.' + level) }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="eskill_pct">{{ lang.t('admin.field.percentage') }}</label>
+          <input id="eskill_pct" type="number" [(ngModel)]="editSkillForm.percentage" name="skill_percentage" min="0" max="100" />
+        </div>
+        <div class="field">
+          <label for="eskill_years">{{ lang.t('admin.field.years_exp') }}</label>
+          <input id="eskill_years" type="number" [(ngModel)]="editSkillForm.years_of_experience" name="skill_years" step="0.1" min="0" />
+        </div>
+      </div>
+      <div class="grid two">
+        <div class="field">
+          <label for="eskill_icon">{{ lang.t('admin.field.icon') }}</label>
+          <input id="eskill_icon" type="text" [(ngModel)]="editSkillForm.icon" name="skill_icon" />
+        </div>
+        <div class="field">
+          <label for="eskill_order">{{ lang.t('admin.field.order') }}</label>
+          <input id="eskill_order" type="number" [(ngModel)]="editSkillForm.order" name="skill_order" min="0" />
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">{{ lang.t('admin.form.update') }}</button>
+        <button class="btn btn-soft" type="button" (click)="closeEditSkill()">{{ lang.t('admin.form.cancel') }}</button>
+      </div>
+    </form>
+  </app-edit-modal>
 </app-admin-shell>

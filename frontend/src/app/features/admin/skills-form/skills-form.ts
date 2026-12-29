@@ -10,16 +10,6 @@ import { ToastService } from '../../../core/services/toast.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 
-interface SkillFormModel {
-  name: string;
-  category: number | null;
-  proficiency: 1 | 2 | 3 | 4;
-  percentage: number;
-  icon: string;
-  years_of_experience: number;
-  order: number;
-}
-
 @Component({
   selector: 'app-skills-form',
   standalone: true,
@@ -37,11 +27,9 @@ export class SkillsForm implements OnInit {
   readonly levels = [1, 2, 3, 4] as const;
   readonly categories = signal<SkillCategory[]>([]);
   readonly error = signal<string | null>(null);
-  readonly editingCategoryId = signal<number | null>(null);
-  readonly editingSkillId = signal<number | null>(null);
 
   categoryForm = { name: '', icon: '', order: 0 };
-  skillForm: SkillFormModel = this.emptySkill();
+  skillForm = this.emptySkill();
 
   ngOnInit(): void {
     this.loadCategories();
@@ -63,14 +51,10 @@ export class SkillsForm implements OnInit {
     if (!this.categoryForm.icon.trim()) {
       this.categoryForm.icon = resolveIconFromKeyword(this.categoryForm.name);
     }
-    const id = this.editingCategoryId();
-    const payload: Partial<SkillCategory> = { ...this.categoryForm };
-    const request$ = id ? this.skillService.updateCategory(id, payload) : this.skillService.createCategory(payload);
-
-    request$.subscribe({
+    this.skillService.createCategory({ ...this.categoryForm }).subscribe({
       next: () => {
-        this.toastService.success(id ? 'Catégorie mise à jour.' : 'Catégorie créée.');
-        this.resetCategory();
+        this.toastService.success('Catégorie créée.');
+        this.categoryForm = { name: '', icon: '', order: 0 };
         this.loadCategories();
       },
       error: (err) => this.error.set(apiErrorMessage(err, 'Erreur lors de la sauvegarde de la catégorie.'))
@@ -82,27 +66,13 @@ export class SkillsForm implements OnInit {
       this.error.set('Sélectionnez une catégorie.');
       return;
     }
-    const id = this.editingSkillId();
-    const payload = { ...this.skillForm, category: this.skillForm.category } as Partial<SkillItem>;
-    const request$ = id ? this.skillService.updateSkill(id, payload) : this.skillService.createSkill(payload);
-
-    request$.subscribe({
+    this.skillService.createSkill({ ...this.skillForm, category: this.skillForm.category } as Partial<SkillItem>).subscribe({
       next: () => {
-        this.toastService.success(id ? 'Compétence mise à jour.' : 'Compétence ajoutée.');
-        this.resetSkill();
+        this.toastService.success('Compétence ajoutée.');
+        this.skillForm = this.emptySkill();
       },
       error: (err) => this.error.set(apiErrorMessage(err, 'Erreur lors de la sauvegarde.'))
     });
-  }
-
-  resetCategory(): void {
-    this.editingCategoryId.set(null);
-    this.categoryForm = { name: '', icon: '', order: 0 };
-  }
-
-  resetSkill(): void {
-    this.editingSkillId.set(null);
-    this.skillForm = this.emptySkill();
   }
 
   onCategoryNameInput(): void {
@@ -123,11 +93,11 @@ export class SkillsForm implements OnInit {
     this.router.navigate(['/admin/skills']);
   }
 
-  private emptySkill(): SkillFormModel {
+  private emptySkill() {
     return {
       name: '',
       category: this.categories()[0]?.id ?? null,
-      proficiency: 2,
+      proficiency: 2 as 1 | 2 | 3 | 4,
       percentage: 50,
       icon: '',
       years_of_experience: 0,
