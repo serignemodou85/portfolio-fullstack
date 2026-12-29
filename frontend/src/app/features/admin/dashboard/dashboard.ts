@@ -1,5 +1,5 @@
 // src/app/features/admin/dashboard/dashboard.ts
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -37,6 +37,7 @@ export class Dashboard implements OnInit {
   private dashboardService = inject(DashboardService);
   private toastService = inject(ToastService);
   private confirmService = inject(ConfirmService);
+  private el = inject(ElementRef);
   lang = inject(LanguageService);
 
   readonly placeholderImage = 'assets/placeholders/project.svg';
@@ -57,6 +58,7 @@ export class Dashboard implements OnInit {
 
   /** Boîte de réception : tout sauf les messages archivés. */
   readonly inbox = computed(() => this.messages().filter(m => m.status !== 'archived'));
+  readonly selectedMessage = signal<ContactMessage | null>(null);
 
   readonly today = computed(() =>
     new Date().toLocaleDateString(this.lang.lang() === 'fr' ? 'fr-FR' : 'en-US', {
@@ -204,6 +206,22 @@ export class Dashboard implements OnInit {
     if (img && !img.src.endsWith(this.placeholderImage)) {
       img.src = this.placeholderImage;
     }
+  }
+
+  scrollToMessages(): void {
+    const section = this.el.nativeElement.querySelector('#messages-section');
+    section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  openMessageDetail(message: ContactMessage): void {
+    this.selectedMessage.set(message);
+    if (message.status === 'new') {
+      this.markMessageAsRead(message);
+    }
+  }
+
+  closeMessageDetail(): void {
+    this.selectedMessage.set(null);
   }
 
   private afterMessageChange(message: ContactMessage, status: ContactMessage['status']): void {

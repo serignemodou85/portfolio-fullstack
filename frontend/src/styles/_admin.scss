@@ -6,27 +6,29 @@
    ════════════════════════════════════════════════════════════════════════════ */
 
 .admin-shell {
-  --a-bg: #f6f7f9;
-  --a-panel: #ffffff;
-  --a-elev: #f8f9fb;
-  --a-line: #e6e8ec;
+  --a-bg: var(--surface, #f4f8fc);
+  --a-panel: var(--card, #ffffff);
+  --a-elev: var(--surface, #f4f8fc);
+  --a-line: var(--line, #e3e6ec);
   --a-line-strong: #d5d9e0;
-  --a-text: #0f172a;
-  --a-muted: #64748b;
-  --a-accent: #1d4ed8;
-  --a-accent-soft: #eef3ff;
-  --a-primary-bg: #0a0e17;
-  --a-primary-bg-hover: #1c2434;
+  --a-text: var(--ink-900, #0f172a);
+  --a-muted: var(--ink-500, #64748b);
+  --a-accent: var(--brand-500, #2563eb);
+  --a-accent-soft: var(--brand-100, #e7f1ff);
+  --a-primary-bg: var(--brand-500, #2563eb);
+  --a-primary-bg-hover: var(--brand-600, #1d4ed8);
   --a-primary-fg: #ffffff;
-  --a-ring: rgba(29, 78, 216, 0.16);
-  --a-green: #047857;
+  --a-ring: rgba(37, 99, 235, 0.16);
+  --a-green: var(--success, #059669);
   --a-green-bg: #ecfdf5;
-  --a-amber: #b45309;
+  --a-amber: var(--warning, #b45309);
   --a-amber-bg: #fffbeb;
-  --a-red: #b91c1c;
+  --a-red: var(--danger, #be123c);
   --a-red-bg: #fef2f2;
   --a-violet: #6d28d9;
   --a-violet-bg: #f5f3ff;
+  --a-shadow: var(--shadow-sm, 0 1px 3px rgba(10, 14, 23, 0.06));
+  --a-shadow-lg: var(--shadow-md, 0 4px 14px rgba(10, 14, 23, 0.08));
 
   /* Alias pour le code existant qui lit encore ces noms. */
   --bg: var(--a-bg);
@@ -52,8 +54,8 @@
 
     h1 {
       margin: 0;
-      font-size: var(--text-3xl);
-      font-weight: 800;
+      font-size: var(--text-2xl);
+      font-weight: 700;
       letter-spacing: -0.03em;
       color: var(--a-text);
     }
@@ -87,7 +89,7 @@
     background: var(--a-panel);
     border: 1px solid var(--a-line);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--a-shadow);
     padding: var(--space-6);
   }
 
@@ -697,7 +699,7 @@
   .stat-value {
     margin: var(--space-1) 0 0;
     font-size: var(--text-2xl);
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--a-text);
     font-variant-numeric: tabular-nums;
@@ -744,6 +746,8 @@ html[data-theme='dark'] .admin-shell {
   --a-red-bg: rgba(248, 81, 73, 0.12);
   --a-violet: #a371f7;
   --a-violet-bg: rgba(163, 113, 247, 0.12);
+  --a-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --a-shadow-lg: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
 /* Barre de filtres placée à l'intérieur du cadre du tableau (dashboard). */

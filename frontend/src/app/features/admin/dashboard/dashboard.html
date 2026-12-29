@@ -33,7 +33,7 @@
         <p class="kpi-meta">Blog</p>
       </article>
 
-      <article class="kpi-card">
+      <article class="kpi-card kpi-clickable" (click)="scrollToMessages()">
         <div class="kpi-top">
           <p class="kpi-label">{{ lang.t('admin.kpi.unread') }}</p>
           <span class="kpi-icon-box kpi-amber"><app-icon name="mail" [size]="16"></app-icon></span>
@@ -69,7 +69,7 @@
         <p class="qa-sub">{{ lang.t('admin.qa.blog.sub') }}</p>
       </a>
 
-      <a routerLink="/admin/messages/archives" class="qa-card">
+      <a class="qa-card" (click)="scrollToMessages()" style="cursor:pointer">
         <div class="qa-icon qa-amber">
           <app-icon name="mail" [size]="18"></app-icon>
         </div>
@@ -184,7 +184,7 @@
     </section>
 
     <!-- Table Messages -->
-    <section class="panel">
+    <section class="panel" id="messages-section">
       <div class="panel-head">
         <h2>{{ lang.t('admin.section.messages') }}</h2>
         <div class="panel-head-actions">
@@ -236,7 +236,7 @@
             </thead>
             <tbody>
               @for (message of messageTable.paged(); track message.id) {
-                <tr>
+                <tr class="clickable-row" (click)="openMessageDetail(message)">
                   <td>
                     <div class="contact-cell">
                       <span
@@ -260,13 +260,13 @@
                   <td>{{ message.created_at | date: 'dd/MM/yyyy HH:mm' }}</td>
                   <td>
                     <div class="row-actions">
-                      <button type="button" class="btn btn-icon btn-soft" (click)="markMessageAsRead(message)" [title]="lang.t('admin.action.mark_read')">
+                      <button type="button" class="btn btn-icon btn-soft" (click)="markMessageAsRead(message); $event.stopPropagation()" [title]="lang.t('admin.action.mark_read')">
                         <app-icon name="check" [size]="16"></app-icon>
                       </button>
-                      <button type="button" class="btn btn-icon btn-outline" (click)="replyToMessage(message)" [title]="lang.t('admin.action.reply')">
+                      <button type="button" class="btn btn-icon btn-outline" (click)="replyToMessage(message); $event.stopPropagation()" [title]="lang.t('admin.action.reply')">
                         <app-icon name="mail" [size]="16"></app-icon>
                       </button>
-                      <button type="button" class="btn btn-icon btn-danger" (click)="archiveMessage(message)" [title]="lang.t('admin.action.archive_msg')">
+                      <button type="button" class="btn btn-icon btn-danger" (click)="archiveMessage(message); $event.stopPropagation()" [title]="lang.t('admin.action.archive_msg')">
                         <app-icon name="archive" [size]="16"></app-icon>
                       </button>
                     </div>
@@ -287,4 +287,65 @@
     </section>
 
   </div>
+
+  <!-- Modal détail message -->
+  @if (selectedMessage()) {
+    <div class="modal-backdrop" (click)="closeMessageDetail()">
+      <div class="message-modal" (click)="$event.stopPropagation()">
+        <div class="message-modal-header">
+          <h2>{{ selectedMessage()!.subject }}</h2>
+          <button type="button" class="btn btn-icon" (click)="closeMessageDetail()">
+            <app-icon name="x" [size]="20"></app-icon>
+          </button>
+        </div>
+        <div class="message-modal-body">
+          <div class="message-meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">{{ lang.t('admin.th.contact') }}</span>
+              <span class="meta-value">
+                <span class="contact-avatar small" [style.background]="initialsColor(selectedMessage()!.name)">{{ initials(selectedMessage()!.name) }}</span>
+                {{ selectedMessage()!.name }}
+              </span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Email</span>
+              <a class="meta-value meta-link" [href]="'mailto:' + selectedMessage()!.email">{{ selectedMessage()!.email }}</a>
+            </div>
+            @if (selectedMessage()!.phone) {
+              <div class="meta-item">
+                <span class="meta-label">{{ lang.t('contact.info.phone') }}</span>
+                <a class="meta-value meta-link" [href]="'tel:' + selectedMessage()!.phone">{{ selectedMessage()!.phone }}</a>
+              </div>
+            }
+            <div class="meta-item">
+              <span class="meta-label">{{ lang.t('admin.th.status') }}</span>
+              <span class="status-badge message-status" [class]="selectedMessage()!.status">{{ messageStatusLabel(selectedMessage()!.status) }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">{{ lang.t('admin.th.date') }}</span>
+              <span class="meta-value">{{ selectedMessage()!.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+          </div>
+          <div class="message-content">
+            <span class="meta-label">Message</span>
+            <p>{{ selectedMessage()!.message }}</p>
+          </div>
+        </div>
+        <div class="message-modal-footer">
+          <button type="button" class="btn btn-soft" (click)="markMessageAsRead(selectedMessage()!); closeMessageDetail()">
+            <app-icon name="check" [size]="16"></app-icon>
+            {{ lang.t('admin.action.mark_read') }}
+          </button>
+          <button type="button" class="btn btn-primary" (click)="replyToMessage(selectedMessage()!); closeMessageDetail()">
+            <app-icon name="mail" [size]="16"></app-icon>
+            {{ lang.t('admin.action.reply') }}
+          </button>
+          <button type="button" class="btn btn-danger" (click)="archiveMessage(selectedMessage()!); closeMessageDetail()">
+            <app-icon name="archive" [size]="16"></app-icon>
+            {{ lang.t('admin.action.archive_msg') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </app-admin-shell>
