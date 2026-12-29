@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
 import { LanguageService } from '../../../core/services/language.service';
+import { ThemeService } from '../../../core/services/theme.service';
 import { LoginRequest, isMfaChallenge } from '../../../core/models/auth.model';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { apiErrorMessage } from '../../../core/utils/api-error';
@@ -20,6 +21,7 @@ export class Login {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   lang = inject(LanguageService);
+  readonly theme = inject(ThemeService);
 
   /** Modèle du formulaire (template-driven, lié par ngModel). */
   credentials: LoginRequest = { username: '', password: '' };

@@ -1,47 +1,65 @@
-#  Portfolio Full Stack - Django + Angular
+# Portfolio Full-Stack — Modou Fall
 
-##  Technologies
+Portfolio professionnel développé avec **Django 6** (REST API) et **Angular 21** (SSR/Prerendering).
+
+## Technologies
 
 ### Backend
-- Python 3.x
-- Django 5.x
+- Python 3.12+
+- Django 6.0
 - Django REST Framework
-- MySQL
+- PostgreSQL (Supabase)
 - JWT Authentication (SimpleJWT)
+- Cloudinary (médias)
+- Gmail SMTP (formulaire de contact)
 
 ### Frontend
-- Angular 18+
+- Angular 21 (SSR + Prerendering)
 - TypeScript
 - SCSS
 - Standalone Components
+- Dark mode complet
 
+### Déploiement
+- **Backend** : Render
+- **Frontend** : Vercel
+- **Base de données** : Supabase (PostgreSQL)
+- **Médias** : Cloudinary
 
+## Installation
 
 ### Backend
 ```bash
 cd backend
 python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
+### Frontend
+```bash
+cd frontend
+npm install
+ng serve
+```
 
-##  Structure du Projet
+## Structure du projet
 ```
 portfolio-fullstack/
 ├── backend/              # Django REST API
-│   ├── accounts/         # Gestion utilisateurs
+│   ├── accounts/         # Gestion utilisateurs + MFA
 │   ├── projects/         # Projets portfolio
 │   ├── experience/       # Parcours professionnel
 │   ├── skills/           # Compétences techniques
 │   ├── blog/             # Articles de blog
 │   └── contact/          # Formulaire de contact
-└── frontend/             # Application Angular
+└── frontend/             # Application Angular 21
     ├── src/app/
     │   ├── core/         # Services, guards, interceptors
-    │   ├── features/     # Modules fonctionnels
+    │   ├── features/     # Modules fonctionnels (public + admin)
     │   └── shared/       # Composants partagés
     └── ...
 ```
@@ -49,35 +67,39 @@ portfolio-fullstack/
 ## Configuration
 
 ### Variables d'environnement (.env)
-
-
-
-- **Base de données** : Identifiants MySQL
+- **Base de données** : Identifiants PostgreSQL (Supabase)
 - **Django** : SECRET_KEY, DEBUG, ALLOWED_HOSTS
 - **Email** : Configuration SMTP Gmail
+- **Cloudinary** : CLOUD_NAME, API_KEY, API_SECRET
 - **CORS** : URLs autorisées
 
-##  Fonctionnalites
+## Fonctionnalités
 
-### Public
--  Page d'accueil avec presentation
--  Liste et detail des projets
--  Articles de blog
--  Formulaire de contact
--  CV telechargeable
--  Photo de profil admin dynamique sur la Home
--  Page Experience avec filtres + pagination
+### Site public
+- Page d'accueil avec présentation dynamique
+- Liste et détail des projets (filtres, recherche)
+- Articles de blog avec Markdown
+- Formulaire de contact sécurisé (honeypot anti-spam)
+- CV téléchargeable
+- Page expérience avec filtres + timeline
+- Support bilingue FR/EN
+- Dark mode
 
+### Dashboard admin
+- Gestion complète des projets, articles, compétences, expériences
+- Boîte de réception des messages
+- Authentification MFA (TOTP)
+- Tableau de bord avec KPI
+- Archives (projets et messages)
+- Dark mode cohérent
 
-
-##  Auteur
+## Auteur
 
 **Modou Fall**
-- **Profil** : Data Scientist | Data Engineer | Full-Stack Developer
-- **Email** : modou2000f@gmail.com
-- **LinkedIn** : www.linkedin.com/in/modou-fall-a81a27260
-- **GitHub** : 
+- Data Engineer | Full-Stack Developer
+- LinkedIn : [linkedin.com/in/modou-fall-a81a27260](https://www.linkedin.com/in/modou-fall-a81a27260)
+- GitHub : [github.com/serignemodou85](https://github.com/serignemodou85)
 
-## 📝 Licence
+## Licence
 
-© 2024 Modou Fall - Tous droits réservés
+© 2024-2025 Modou Fall — Tous droits réservés

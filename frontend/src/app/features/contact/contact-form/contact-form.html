@@ -41,7 +41,7 @@
                 required
                 #nameCtrl="ngModel"
                 [disabled]="loading()"
-                placeholder="Prénom Nom"
+                [placeholder]="t('contact.placeholder.name')"
               />
               @if (nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)) {
                 <div class="field-error">
@@ -61,7 +61,7 @@
                 email
                 #emailCtrl="ngModel"
                 [disabled]="loading()"
-                placeholder="....@email.com"
+                [placeholder]="t('contact.placeholder.email')"
               />
               @if (emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched)) {
                 <div class="field-error">
@@ -81,7 +81,7 @@
                 name="phone"
                 [(ngModel)]="formData.phone"
                 [disabled]="loading()"
-                placeholder="+33 ...."
+                [placeholder]="t('contact.placeholder.phone')"
               />
             </div>
 
@@ -95,7 +95,7 @@
                 required
                 #subjectCtrl="ngModel"
                 [disabled]="loading()"
-                placeholder="Demande de collaboration"
+                [placeholder]="t('contact.placeholder.subject')"
               />
               @if (subjectCtrl.invalid && (subjectCtrl.dirty || subjectCtrl.touched)) {
                 <div class="field-error">
@@ -109,9 +109,9 @@
             <label for="mission_type">{{ t('contact.missionType') }}</label>
             <select id="mission_type" name="mission_type" [(ngModel)]="formData.mission_type" [disabled]="loading()">
               <option value="">{{ t('contact.missionType.placeholder') }}</option>
-              <option value="data">Data Engineering</option>
-              <option value="dev">Développement Full-Stack</option>
-              <option value="consulting">Consulting / Architecture</option>
+              <option value="data">{{ t('contact.missionType.data') }}</option>
+              <option value="dev">{{ t('contact.missionType.dev') }}</option>
+              <option value="consulting">{{ t('contact.missionType.consulting') }}</option>
               <option value="autre">{{ t('contact.missionType.other') }}</option>
             </select>
           </div>
@@ -126,7 +126,7 @@
               #messageCtrl="ngModel"
               rows="6"
               [disabled]="loading()"
-              placeholder="Contexte, objectifs, delai, budget approximatif..."
+              [placeholder]="t('contact.placeholder.message')"
             ></textarea>
             @if (messageCtrl.invalid && (messageCtrl.dirty || messageCtrl.touched)) {
               <div class="field-error">

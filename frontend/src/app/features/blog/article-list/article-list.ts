@@ -29,6 +29,11 @@ export class ArticleList implements OnInit {
     return this.lang.t(key);
   }
 
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    img.src = 'assets/images/placeholder-article.svg';
+  }
+
   ngOnInit(): void {
     this.articleService.getArticles().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (articles) => {

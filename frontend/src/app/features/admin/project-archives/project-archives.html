@@ -23,7 +23,7 @@
       @if (loading()) {
         <div class="loading-state">{{ lang.t('admin.blog.loading') }}</div>
       } @else if (error()) {
-        <div class="error-state">Impossible de charger les projets archivés.</div>
+        <div class="error-state">{{ lang.t('admin.projects.archived.error') }}</div>
       } @else if (!archivedProjects().length) {
         <div class="empty-state">{{ lang.t('admin.proj_archives.empty') }}</div>
       } @else {
@@ -67,7 +67,7 @@
                     <div class="project-cell">
                       <img
                         [src]="project.thumbnail || placeholderImage"
-                        alt=""
+                        [alt]="project.title"
                         loading="lazy"
                         decoding="async"
                         (error)="onImageError($event)"

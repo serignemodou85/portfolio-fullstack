@@ -153,3 +153,55 @@
   border-color: #2563eb;
   &:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
 }
+
+/* ── Mode sombre ── */
+:host-context(html[data-theme='dark']) {
+  .modal-box {
+    background: #161b22;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .modal-title { color: #e6edf3; }
+  .modal-message { color: #8b949e; }
+  .modal-input-label { color: #8b949e; }
+
+  .modal-textarea {
+    background: #1c2129;
+    border-color: #343b46;
+    color: #e6edf3;
+
+    &:focus {
+      border-color: #58a6ff;
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+    }
+
+    &::placeholder { color: #6e7681; }
+  }
+
+  .modal-icon-danger { background: rgba(248, 81, 73, 0.12); color: #f85149; }
+  .modal-icon-primary { background: rgba(88, 166, 255, 0.12); color: #58a6ff; }
+
+  .btn-outline {
+    background: #1c2129;
+    color: #e6edf3;
+    border-color: #343b46;
+    &:hover:not(:disabled) { background: #262c35; border-color: #8b949e; }
+  }
+
+  .btn-primary {
+    background: #58a6ff;
+    border-color: #58a6ff;
+    color: #0d1117;
+    &:hover:not(:disabled) { background: #79b8ff; border-color: #79b8ff; }
+  }
+
+  .btn-danger {
+    background: #f85149;
+    border-color: #f85149;
+    &:hover:not(:disabled) { background: #da3633; border-color: #da3633; }
+  }
+
+  .modal-backdrop {
+    background: rgba(0, 0, 0, 0.6);
+  }
+}

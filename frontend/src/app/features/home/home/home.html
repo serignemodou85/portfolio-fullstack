@@ -358,7 +358,7 @@
       <div class="article-grid">
         @for (article of featuredArticles(); track article.slug; let i = $index) {
           <article class="article-card" appReveal [revealDelay]="i * 60">
-            <img [src]="article.featured_image" [alt]="article.title" loading="lazy" decoding="async" width="400" height="225" />
+            <img [src]="article.featured_image" [alt]="article.title" loading="lazy" decoding="async" width="400" height="225" (error)="onImageError($event)" />
             <div class="article-body">
               <span class="article-meta">{{ article.reading_time }} {{ t('home.articles.min') }}</span>
               <h3>{{ article.title }}</h3>

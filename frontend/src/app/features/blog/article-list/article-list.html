@@ -28,7 +28,7 @@
         @for (article of articles(); track article.slug; let i = $index) {
           <article class="project-card" appReveal [revealDelay]="(i % 3) * 60">
             <a class="card-media" [routerLink]="['/blog', article.slug]" tabindex="-1" aria-hidden="true">
-              <img [src]="article.featured_image" [alt]="article.title" loading="lazy" decoding="async" />
+              <img [src]="article.featured_image" [alt]="article.title" loading="lazy" decoding="async" width="400" height="225" (error)="onImageError($event)" />
             </a>
             <div class="card-body">
               <p class="card-kicker">

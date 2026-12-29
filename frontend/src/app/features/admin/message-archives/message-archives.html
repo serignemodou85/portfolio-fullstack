@@ -23,7 +23,7 @@
       @if (loading()) {
         <div class="loading-state">{{ lang.t('admin.blog.loading') }}</div>
       } @else if (error()) {
-        <div class="error-state">Impossible de charger les messages archivés.</div>
+        <div class="error-state">{{ lang.t('admin.messages.archived.error') }}</div>
       } @else if (!archivedMessages().length) {
         <div class="empty-state">{{ lang.t('admin.msg_archives.empty') }}</div>
       } @else {

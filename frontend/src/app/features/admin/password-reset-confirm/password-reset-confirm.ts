@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
+import { ThemeService } from '../../../core/services/theme.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 
 @Component({
@@ -13,6 +14,7 @@ import { apiErrorMessage } from '../../../core/utils/api-error';
 })
 export class PasswordResetConfirm {
   private authService = inject(AuthService);
+  private _theme = inject(ThemeService);
   private params = inject(ActivatedRoute).snapshot.queryParamMap;
 
   private readonly uid = this.params.get('uid') || '';

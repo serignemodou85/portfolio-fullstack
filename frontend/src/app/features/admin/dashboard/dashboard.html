@@ -140,7 +140,7 @@
                     <div class="project-cell">
                       <img
                         [src]="project.thumbnail || placeholderImage"
-                        alt=""
+                        [alt]="project.title"
                         loading="lazy"
                         decoding="async"
                         (error)="onImageError($event)"
@@ -198,7 +198,7 @@
       @if (loadingMessages()) {
         <div class="loading-state">{{ lang.t('admin.loading.messages') }}</div>
       } @else if (messagesError()) {
-        <div class="error-state">Impossible de charger les messages.</div>
+        <div class="error-state">{{ lang.t('admin.messages.error') }}</div>
       } @else if (inbox().length) {
         <div class="table-wrap">
           <div class="table-tools">

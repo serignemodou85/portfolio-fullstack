@@ -288,6 +288,14 @@
   }
 
   &:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  &:-webkit-autofill,
+  &:-webkit-autofill:hover,
+  &:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--ink-950);
+    -webkit-box-shadow: 0 0 0 1000px var(--card) inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
 }
 
 /* L'icone change de couleur quand le champ a le focus */
@@ -581,6 +589,14 @@ html[data-theme='dark'] {
     &:focus {
       border-color: #58a6ff;
       box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+    }
+
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus {
+      -webkit-text-fill-color: #e6edf3;
+      -webkit-box-shadow: 0 0 0 1000px #1c2129 inset;
+      transition: background-color 5000s ease-in-out 0s;
     }
   }
 
