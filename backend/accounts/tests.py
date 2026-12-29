@@ -35,7 +35,16 @@ class BaseAPITest(TestCase):
 class LoginLockoutTests(BaseAPITest):
     def setUp(self):
         super().setUp()
+        caches['security'].clear()
+        from rest_framework.throttling import ScopedRateThrottle
+        self._orig_rates = ScopedRateThrottle.THROTTLE_RATES
+        ScopedRateThrottle.THROTTLE_RATES = {**self._orig_rates, 'auth_login': '100/minute'}
         self.user = make_admin()
+
+    def tearDown(self):
+        from rest_framework.throttling import ScopedRateThrottle
+        ScopedRateThrottle.THROTTLE_RATES = self._orig_rates
+        super().tearDown()
 
     def test_locks_after_max_failures_even_with_right_password(self):
         for _ in range(settings.LOGIN_LOCKOUT_MAX_ATTEMPTS):

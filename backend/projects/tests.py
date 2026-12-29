@@ -34,6 +34,39 @@ class ProjectAPITests(TestCase):
         self.client.force_authenticate(user)
         self.assertEqual(self.client.post('/api/projects/', {'title': 'x'}, format='json').status_code, 403)
 
+    def test_archived_projects_filtered_via_status(self):
+        make_project(self.admin, 1)
+        Project.objects.create(
+            title='Old', slug='old', description='d', technologies='x',
+            thumbnail='x.jpg', start_date=date(2025, 1, 1), created_by=self.admin, status='archived',
+        )
+        response = self.client.get('/api/projects/?status=in_progress&status=completed')
+        slugs = [p['slug'] for p in response.data['results']]
+        self.assertIn('projet-1', slugs)
+        self.assertNotIn('old', slugs)
+
+    def test_restore_project(self):
+        self.client.force_authenticate(self.admin)
+        p = Project.objects.create(
+            title='Arc', slug='arc', description='d', technologies='x',
+            thumbnail='x.jpg', start_date=date(2025, 1, 1), created_by=self.admin, status='archived',
+        )
+        r = self.client.post(f'/api/projects/{p.slug}/restore/')
+        self.assertEqual(r.status_code, 200)
+        p.refresh_from_db()
+        self.assertEqual(p.status, 'in_progress')
+
+    def test_view_count_incremented_for_public(self):
+        p = make_project(self.admin, 1)
+        self.client.get(f'/api/projects/{p.slug}/')
+        p.refresh_from_db()
+        self.assertEqual(p.views, 1)
+        # Staff ne déclenche pas l'incrémentation
+        self.client.force_authenticate(self.admin)
+        self.client.get(f'/api/projects/{p.slug}/')
+        p.refresh_from_db()
+        self.assertEqual(p.views, 1)
+
     def test_list_query_count_does_not_grow_with_rows(self):
         self.client.force_authenticate(self.admin)
         make_project(self.admin, 1)

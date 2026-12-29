@@ -33,3 +33,32 @@ class TestimonialAPITests(TestCase):
     def test_anonymous_cannot_create(self):
         response = self.client.post('/api/testimonials/', {'author_name': 'X', 'content': 'Y'}, format='json')
         self.assertEqual(response.status_code, 401)
+
+    def test_archive_and_restore(self):
+        self.client.force_authenticate(self.admin)
+        t = Testimonial.objects.get(author_name='Publié')
+        r = self.client.post(f'/api/testimonials/{t.pk}/archive/')
+        self.assertEqual(r.status_code, 200)
+        t.refresh_from_db()
+        self.assertTrue(t.is_archived)
+        # Archivé = masqué du public
+        self.client.logout()
+        self.assertEqual(len(self.names(self.client.get('/api/testimonials/'))), 0)
+        # Restaurer
+        self.client.force_authenticate(self.admin)
+        self.client.post(f'/api/testimonials/{t.pk}/restore/')
+        t.refresh_from_db()
+        self.assertFalse(t.is_archived)
+
+    def test_staff_crud(self):
+        self.client.force_authenticate(self.admin)
+        r = self.client.post('/api/testimonials/', {
+            'author_name': 'Nouveau', 'content': 'Super travail professionnel.',
+            'author_role': 'Manager', 'company': 'Corp',
+        }, format='json')
+        self.assertEqual(r.status_code, 201)
+        pk = r.data['id']
+        r = self.client.patch(f'/api/testimonials/{pk}/', {'company': 'BigCorp'}, format='json')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data['company'], 'BigCorp')
+        self.assertEqual(self.client.delete(f'/api/testimonials/{pk}/').status_code, 204)

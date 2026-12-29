@@ -1,12 +1,23 @@
+import io
+
 from django.core.cache import caches
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
+from PIL import Image
 from rest_framework.test import APIClient
 
 from accounts.models import User
 from .models import Article, Category, Tag
+
+
+def _tiny_image(name='test.jpg'):
+    buf = io.BytesIO()
+    Image.new('RGB', (1, 1), 'red').save(buf, 'JPEG')
+    buf.seek(0)
+    return SimpleUploadedFile(name, buf.read(), content_type='image/jpeg')
 
 
 class ArticleAPITests(TestCase):
@@ -43,3 +54,51 @@ class ArticleAPITests(TestCase):
         with CaptureQueriesContext(connection) as large:
             self.client.get('/api/blog/articles/')
         self.assertEqual(len(small), len(large))
+
+    def test_staff_crud_article(self):
+        self.client.force_authenticate(self.author)
+        payload = {
+            'title': 'Nouvel article', 'slug': 'nouvel-article', 'excerpt': 'Résumé',
+            'content': 'Contenu long ici', 'featured_image': _tiny_image(),
+            'category': self.category.pk,
+            'status': 'draft', 'reading_time': 3,
+        }
+        r = self.client.post('/api/blog/articles/', payload, format='multipart')
+        self.assertEqual(r.status_code, 201)
+        slug = r.data['slug']
+        r = self.client.patch(f'/api/blog/articles/{slug}/', {'status': 'published'}, format='json')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.client.delete(f'/api/blog/articles/{slug}/').status_code, 204)
+
+    def test_staff_crud_category(self):
+        self.client.force_authenticate(self.author)
+        r = self.client.post('/api/blog/categories/', {'name': 'DevOps', 'slug': 'devops'}, format='json')
+        self.assertEqual(r.status_code, 201)
+        slug = r.data['slug']
+        r = self.client.patch(f'/api/blog/categories/{slug}/', {'description': 'Infra'}, format='json')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.client.delete(f'/api/blog/categories/{slug}/').status_code, 204)
+
+    def test_staff_crud_tag(self):
+        self.client.force_authenticate(self.author)
+        r = self.client.post('/api/blog/tags/', {'name': 'docker', 'slug': 'docker'}, format='json')
+        self.assertEqual(r.status_code, 201)
+        slug = r.data['slug']
+        self.assertEqual(self.client.delete(f'/api/blog/tags/{slug}/').status_code, 204)
+
+    def test_data_url_in_content_rejected(self):
+        self.client.force_authenticate(self.author)
+        payload = {
+            'title': 'Bad', 'slug': 'bad', 'excerpt': 'x',
+            'content': 'Texte avec data:image/png;base64,ABC123 dedans',
+            'featured_image': 'blog/x.jpg', 'category': self.category.pk,
+            'status': 'draft', 'reading_time': 1,
+        }
+        r = self.client.post('/api/blog/articles/', payload, format='json')
+        self.assertEqual(r.status_code, 400)
+
+    def test_view_count_incremented_for_public(self):
+        a = self.make_article(1)
+        self.client.get(f'/api/blog/articles/{a.slug}/')
+        a.refresh_from_db()
+        self.assertEqual(a.views_count, 1)
