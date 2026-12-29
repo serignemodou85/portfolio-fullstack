@@ -9,7 +9,7 @@ class TestimonialSerializer(serializers.ModelSerializer):
         model = Testimonial
         fields = [
             'id', 'author_name', 'author_role', 'company', 'content', 'avatar',
-            'linkedin_url', 'is_published', 'order', 'created_at',
+            'linkedin_url', 'is_published', 'is_archived', 'order', 'created_at',
         ]
         read_only_fields = ['id', 'created_at']
         # Écriture via le champ ; lecture via safe_file_url (gère l'absence de fichier).

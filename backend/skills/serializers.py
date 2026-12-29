@@ -11,7 +11,7 @@ class SkillCategorySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SkillCategory
-        fields = ['id', 'name', 'icon', 'order', 'skills_count']
+        fields = ['id', 'name', 'icon', 'order', 'is_archived', 'skills_count']
 
 
 class SkillSerializer(serializers.ModelSerializer):
@@ -50,4 +50,4 @@ class SkillCategoryWithSkillsSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = SkillCategory
-        fields = ['id', 'name', 'icon', 'order', 'skills']
+        fields = ['id', 'name', 'icon', 'order', 'is_archived', 'skills']

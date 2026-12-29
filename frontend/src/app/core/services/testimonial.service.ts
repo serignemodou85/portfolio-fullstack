@@ -13,6 +13,7 @@ export interface Testimonial {
   avatar: string | null;
   linkedin_url: string;
   is_published: boolean;
+  is_archived: boolean;
   order: number;
   created_at: string;
 }
@@ -49,6 +50,14 @@ export class TestimonialService {
 
   remove(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}${id}/`);
+  }
+
+  archive(id: number): Observable<Testimonial> {
+    return this.http.post<Testimonial>(`${this.url}${id}/archive/`, {});
+  }
+
+  restore(id: number): Observable<Testimonial> {
+    return this.http.post<Testimonial>(`${this.url}${id}/restore/`, {});
   }
 
   githubRepos(): Observable<{ username: string; repos: GithubRepo[] }> {

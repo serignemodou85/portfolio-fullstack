@@ -64,6 +64,18 @@ export class ExperienceService {
     );
   }
 
+  archiveExperience(id: number): Observable<ExperienceItem> {
+    return this.http.post<ExperienceItem>(`${this.apiUrl}/${id}/archive/`, {}).pipe(
+      map((item) => { this.cache.clear(); return item; })
+    );
+  }
+
+  restoreExperience(id: number): Observable<ExperienceItem> {
+    return this.http.post<ExperienceItem>(`${this.apiUrl}/${id}/restore/`, {}).pipe(
+      map((item) => { this.cache.clear(); return item; })
+    );
+  }
+
   private fetchAllPages(initial: PaginatedResponse<ExperienceItem>, cacheKey: string): Observable<ExperienceItem[]> {
     return of(initial).pipe(
       expand((page) => page.next ? this.http.get<PaginatedResponse<ExperienceItem>>(page.next) : EMPTY),

@@ -476,6 +476,11 @@ LOGGING = {
             'handlers': ['app_file', 'console'],
             'level': 'WARNING',
         },
+        'django.request': {
+            'handlers': ['app_file'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
         'django.security': {
             'handlers': ['security_file'],
             'level': 'INFO',

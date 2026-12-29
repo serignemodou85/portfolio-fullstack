@@ -65,6 +65,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/dashboard/dashboard').then(m => m.Dashboard)
       },
       {
+        path: 'projects',
+        loadComponent: () => import('./features/admin/project-list-admin/project-list-admin').then(m => m.ProjectListAdmin)
+      },
+      {
         path: 'projects/new',
         loadComponent: () => import('./features/admin/project-form/project-form').then(m => m.ProjectForm)
       },

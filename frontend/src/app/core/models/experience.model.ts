@@ -11,6 +11,7 @@ export interface ExperienceItem {
   is_current: boolean;
   company_logo?: string | null;
   certificate_file?: string | null;
+  is_archived: boolean;
   order: number;
   created_at: string;
   updated_at: string;

@@ -76,4 +76,20 @@ export class SkillService {
   deleteSkill(id: number): Observable<void> {
     return this.http.delete<void>(`${this.skillsUrl}/${id}/`);
   }
+
+  archiveCategory(id: number): Observable<SkillCategory> {
+    return this.http.post<SkillCategory>(`${this.categoriesUrl}/${id}/archive/`, {});
+  }
+
+  restoreCategory(id: number): Observable<SkillCategory> {
+    return this.http.post<SkillCategory>(`${this.categoriesUrl}/${id}/restore/`, {});
+  }
+
+  archiveSkill(id: number): Observable<SkillItem> {
+    return this.http.post<SkillItem>(`${this.skillsUrl}/${id}/archive/`, {});
+  }
+
+  restoreSkill(id: number): Observable<SkillItem> {
+    return this.http.post<SkillItem>(`${this.skillsUrl}/${id}/restore/`, {});
+  }
 }

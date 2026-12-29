@@ -3,6 +3,7 @@ export interface SkillCategory {
   id?: number;
   name: string;
   icon?: string;
+  is_archived: boolean;
   order: number;
   skills_count?: number;
 }
@@ -17,6 +18,7 @@ export interface SkillItem {
   percentage: number;
   icon?: string;
   years_of_experience: number;
+  is_archived: boolean;
   order: number;
   created_at: string;
   updated_at: string;

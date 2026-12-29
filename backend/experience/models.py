@@ -53,6 +53,7 @@ class Experience(models.Model):
         default=0,
         verbose_name="Ordre d'affichage"
     )
+    is_archived = models.BooleanField(default=False, db_index=True, verbose_name="Archivé")
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

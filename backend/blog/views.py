@@ -24,7 +24,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
     """
     queryset = Category.objects.annotate(
         articles_count=Count('articles', filter=Q(articles__status='published'))
-    )
+    ).order_by('name')
     serializer_class = CategorySerializer
     permission_classes = [IsAdminOrReadOnly]
     lookup_field = 'slug'
@@ -34,7 +34,7 @@ class TagViewSet(viewsets.ModelViewSet):
     """
     ViewSet pour les tags
     """
-    queryset = Tag.objects.all()
+    queryset = Tag.objects.all().order_by('name')
     serializer_class = TagSerializer
     permission_classes = [IsAdminOrReadOnly]
     lookup_field = 'slug'

@@ -18,7 +18,7 @@ class ExperienceSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'duration_months', 'type', 'title', 'company', 'location',
             'description', 'start_date', 'end_date', 'is_current', 'company_logo',
-            'certificate_file', 'order', 'created_at', 'updated_at'
+            'certificate_file', 'order', 'is_archived', 'created_at', 'updated_at'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at', 'created_by']
 

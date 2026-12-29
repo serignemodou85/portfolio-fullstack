@@ -1,101 +1,97 @@
 <app-admin-shell>
   <div class="dashboard admin-page">
 
-    <header class="topbar">
-      <div class="topbar-left">
-        <p class="greeting-date">{{ today() }}</p>
-        <h1 class="greeting-title">{{ lang.t('admin.dash.greeting') }} {{ currentUser()?.first_name || 'Modou' }}</h1>
+    <!-- Bannière bienvenue -->
+    <div class="welcome-banner">
+      <div class="welcome-info">
+        <h1>{{ lang.t('admin.dash.greeting') }} {{ currentUser()?.first_name || 'Modou' }}</h1>
+        <p>Data Engineer · Full-Stack Developer</p>
       </div>
-      <div class="topbar-actions">
-        <a routerLink="/admin/projects/new" class="btn btn-primary">
-          <app-icon name="plus" [size]="15"></app-icon>
-          <span>{{ lang.t('admin.dash.new_project') }}</span>
-        </a>
-      </div>
-    </header>
+      <div class="welcome-date">{{ today() }}</div>
+    </div>
 
+    <!-- KPI Cards -->
     <section class="kpi-grid">
       <article class="kpi-card">
-        <div class="kpi-top">
+        <span class="kpi-icon-box kpi-blue"><app-icon name="folder" [size]="20"></app-icon></span>
+        <div class="kpi-body">
           <p class="kpi-label">{{ lang.t('admin.kpi.projects') }}</p>
-          <span class="kpi-icon-box kpi-blue"><app-icon name="folder" [size]="16"></app-icon></span>
+          <p class="kpi-value">{{ stats().totalProjects }}</p>
+          <p class="kpi-meta">{{ stats().activeProjects || 0 }} {{ lang.t('admin.kpi.active') }}</p>
         </div>
-        <p class="kpi-value">{{ stats().totalProjects }}</p>
-        <p class="kpi-meta">{{ stats().activeProjects || 0 }} {{ lang.t('admin.kpi.active') }}</p>
       </article>
 
       <article class="kpi-card">
-        <div class="kpi-top">
+        <span class="kpi-icon-box kpi-purple"><app-icon name="edit" [size]="20"></app-icon></span>
+        <div class="kpi-body">
           <p class="kpi-label">{{ lang.t('admin.kpi.articles') }}</p>
-          <span class="kpi-icon-box kpi-purple"><app-icon name="edit" [size]="16"></app-icon></span>
+          <p class="kpi-value">{{ stats().totalArticles }}</p>
+          <p class="kpi-meta">Blog</p>
         </div>
-        <p class="kpi-value">{{ stats().totalArticles }}</p>
-        <p class="kpi-meta">Blog</p>
       </article>
 
       <article class="kpi-card kpi-clickable" (click)="scrollToMessages()">
-        <div class="kpi-top">
+        <span class="kpi-icon-box kpi-amber"><app-icon name="mail" [size]="20"></app-icon></span>
+        <div class="kpi-body">
           <p class="kpi-label">{{ lang.t('admin.kpi.unread') }}</p>
-          <span class="kpi-icon-box kpi-amber"><app-icon name="mail" [size]="16"></app-icon></span>
+          <p class="kpi-value">{{ stats().unreadMessages || 0 }}</p>
+          <p class="kpi-meta">{{ lang.t('admin.qa.messages.label') }}</p>
         </div>
-        <p class="kpi-value">{{ stats().unreadMessages || 0 }}</p>
-        <p class="kpi-meta">{{ lang.t('admin.qa.messages.label') }}</p>
       </article>
 
       <article class="kpi-card">
-        <div class="kpi-top">
+        <span class="kpi-icon-box kpi-teal"><app-icon name="eye" [size]="20"></app-icon></span>
+        <div class="kpi-body">
           <p class="kpi-label">{{ lang.t('admin.kpi.views') }}</p>
-          <span class="kpi-icon-box kpi-teal"><app-icon name="eye" [size]="16"></app-icon></span>
+          <p class="kpi-value">{{ stats().totalViews || 0 }}</p>
+          <p class="kpi-meta">{{ lang.t('admin.kpi.views.total') }}</p>
         </div>
-        <p class="kpi-value">{{ stats().totalViews || 0 }}</p>
-        <p class="kpi-meta">{{ lang.t('admin.kpi.views.total') }}</p>
       </article>
     </section>
 
-    <section class="quick-actions">
+    <!-- Raccourcis rapides -->
+    <div class="quick-actions">
       <a routerLink="/admin/projects/new" class="qa-card">
-        <div class="qa-icon qa-blue">
-          <app-icon name="folder-plus" [size]="18"></app-icon>
-        </div>
-        <p class="qa-label">{{ lang.t('admin.qa.project.label') }}</p>
-        <p class="qa-sub">{{ lang.t('admin.qa.project.sub') }}</p>
+        <span class="qa-icon qa-blue"><app-icon name="folder-plus" [size]="16"></app-icon></span>
+        {{ lang.t('admin.qa.project.label') }}
       </a>
-
       <a routerLink="/admin/blog" class="qa-card">
-        <div class="qa-icon qa-purple">
-          <app-icon name="edit" [size]="18"></app-icon>
-        </div>
-        <p class="qa-label">{{ lang.t('admin.qa.blog.label') }}</p>
-        <p class="qa-sub">{{ lang.t('admin.qa.blog.sub') }}</p>
+        <span class="qa-icon qa-purple"><app-icon name="edit" [size]="16"></app-icon></span>
+        {{ lang.t('admin.qa.blog.label') }}
       </a>
-
-      <a class="qa-card" (click)="scrollToMessages()" style="cursor:pointer">
-        <div class="qa-icon qa-amber">
-          <app-icon name="mail" [size]="18"></app-icon>
-        </div>
-        <p class="qa-label">{{ lang.t('admin.qa.messages.label') }}</p>
-        <p class="qa-sub">{{ stats().unreadMessages || 0 }} {{ lang.t((stats().unreadMessages || 0) > 1 ? 'admin.qa.messages.unreads' : 'admin.qa.messages.unread') }}</p>
+      <a class="qa-card" (click)="scrollToMessages()">
+        <span class="qa-icon qa-amber"><app-icon name="mail" [size]="16"></app-icon></span>
+        {{ lang.t('admin.qa.messages.label') }}
       </a>
-
+      <a routerLink="/admin/experiences" class="qa-card">
+        <span class="qa-icon qa-teal"><app-icon name="user" [size]="16"></app-icon></span>
+        {{ lang.t('admin.nav.experiences') }}
+      </a>
+      <a routerLink="/admin/skills" class="qa-card">
+        <span class="qa-icon qa-green"><app-icon name="settings" [size]="16"></app-icon></span>
+        {{ lang.t('admin.nav.skills') }}
+      </a>
+      <a routerLink="/admin/testimonials" class="qa-card">
+        <span class="qa-icon qa-pink"><app-icon name="quote" [size]="16"></app-icon></span>
+        {{ lang.t('admin.nav.testimonials') }}
+      </a>
       <a routerLink="/admin/profile" class="qa-card">
-        <div class="qa-icon qa-slate">
-          <app-icon name="user" [size]="18"></app-icon>
-        </div>
-        <p class="qa-label">{{ lang.t('admin.qa.profile.label') }}</p>
-        <p class="qa-sub">{{ lang.t('admin.qa.profile.sub') }}</p>
+        <span class="qa-icon qa-slate"><app-icon name="user" [size]="16"></app-icon></span>
+        {{ lang.t('admin.qa.profile.label') }}
       </a>
-    </section>
+    </div>
 
     <!-- Table Projets actifs -->
-    <section class="panel">
-      <div class="panel-head">
-        <h2>{{ lang.t('admin.section.projects') }}</h2>
-        <div class="panel-head-actions">
-          <a routerLink="/admin/projects/archives" class="btn btn-outline">
-            <app-icon name="archive" [size]="16"></app-icon>
-            <span>{{ lang.t('admin.btn.archives') }}</span>
-          </a>
-        </div>
+    <section class="section-panel">
+      <div class="section-head">
+        <h2>
+          <app-icon name="folder" [size]="16"></app-icon>
+          {{ lang.t('admin.section.projects') }}
+        </h2>
+        <a routerLink="/admin/projects/archives" class="btn btn-outline">
+          <app-icon name="archive" [size]="16"></app-icon>
+          <span>{{ lang.t('admin.btn.archives') }}</span>
+        </a>
       </div>
 
       @if (activeProjects().length) {
@@ -184,15 +180,16 @@
     </section>
 
     <!-- Table Messages -->
-    <section class="panel" id="messages-section">
-      <div class="panel-head">
-        <h2>{{ lang.t('admin.section.messages') }}</h2>
-        <div class="panel-head-actions">
-          <a routerLink="/admin/messages/archives" class="btn btn-outline">
-            <app-icon name="archive" [size]="16"></app-icon>
-            <span>{{ lang.t('admin.btn.archives') }}</span>
-          </a>
-        </div>
+    <section class="section-panel" id="messages-section">
+      <div class="section-head">
+        <h2>
+          <app-icon name="mail" [size]="16"></app-icon>
+          {{ lang.t('admin.section.messages') }}
+        </h2>
+        <a routerLink="/admin/messages/archives" class="btn btn-outline">
+          <app-icon name="archive" [size]="16"></app-icon>
+          <span>{{ lang.t('admin.btn.archives') }}</span>
+        </a>
       </div>
 
       @if (loadingMessages()) {

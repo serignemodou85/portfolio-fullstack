@@ -15,7 +15,8 @@ class SkillCategory(models.Model):
         help_text="Nom de l'icône (ex: code, database, server)"
     )
     order = models.IntegerField(default=0, verbose_name="Ordre d'affichage")
-    
+    is_archived = models.BooleanField(default=False, db_index=True, verbose_name="Archivé")
+
     class Meta:
         verbose_name = "Catégorie de compétence"
         verbose_name_plural = "Catégories de compétences"
@@ -73,6 +74,7 @@ class Skill(models.Model):
     )
     
     order = models.IntegerField(default=0, verbose_name="Ordre d'affichage", db_index=True)
+    is_archived = models.BooleanField(default=False, db_index=True, verbose_name="Archivé")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
