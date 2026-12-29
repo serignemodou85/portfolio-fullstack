@@ -1,28 +1,34 @@
 // Composants génériques : voir src/styles/_admin.scss.
 
-.profile-grid {
-  display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: var(--space-8);
+// Avatar banner en haut du formulaire
+.avatar-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  margin-bottom: var(--space-6);
+  background: var(--a-elev);
+  border-radius: var(--radius-lg);
 }
 
-.profile-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  text-align: center;
-  align-self: start;
+.avatar-wrapper {
+  position: relative;
+  flex-shrink: 0;
+
+  input[type='file'] {
+    display: none;
+  }
 }
 
 .avatar {
-  width: 160px;
-  height: 160px;
+  width: 96px;
+  height: 96px;
   display: grid;
   place-items: center;
   border-radius: var(--radius-full);
-  border: 1px solid var(--a-line);
-  background: var(--a-elev);
+  border: 3px solid var(--a-panel);
+  background: var(--a-accent);
+  box-shadow: var(--a-shadow);
   overflow: hidden;
 
   img {
@@ -32,32 +38,86 @@
   }
 }
 
-.avatar-placeholder {
+.avatar-initials {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.05em;
+}
+
+.avatar-edit-btn {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--a-panel);
+  border: 2px solid var(--a-line);
+  color: var(--a-muted);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+
+  &:hover {
+    background: var(--a-accent);
+    border-color: var(--a-accent);
+    color: #ffffff;
+  }
+}
+
+.avatar-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.avatar-name {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--a-text);
+}
+
+.avatar-email {
+  margin: 0;
   font-size: var(--text-sm);
-  font-weight: 600;
   color: var(--a-muted);
 }
 
-// Les champs fichier sont déclenchés par leur <label class="btn">.
-.profile-card input[type='file'],
-.cv-section input[type='file'] {
-  display: none;
+// Sections du formulaire
+.form-section {
+  padding-top: var(--space-5);
+  margin-bottom: var(--space-2);
+  border-top: 1px solid var(--a-line);
 }
 
-.profile-form {
-  display: grid;
-  gap: var(--space-4);
+.form-section-title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--a-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
+// Labels avec icônes pour les réseaux sociaux
+.field label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+// CV
 .cv-section {
   padding: var(--space-4);
   border: 1px dashed var(--a-line-strong);
   border-radius: var(--radius-md);
   background: var(--a-elev);
 
-  .field-label {
-    display: block;
-    margin-bottom: var(--space-3);
+  input[type='file'] {
+    display: none;
   }
 }
 
@@ -68,12 +128,18 @@
   gap: var(--space-3);
 }
 
+// Actions
 .actions {
+  display: flex;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--a-line);
   justify-content: flex-start;
 }
 
-@media (max-width: 900px) {
-  .profile-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 600px) {
+  .avatar-banner {
+    flex-direction: column;
+    text-align: center;
   }
 }

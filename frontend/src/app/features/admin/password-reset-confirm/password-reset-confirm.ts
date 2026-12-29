@@ -3,12 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
 import { ThemeService } from '../../../core/services/theme.service';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 
 @Component({
   selector: 'app-password-reset-confirm',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, IconComponent],
   templateUrl: './password-reset-confirm.html',
   styleUrl: './password-reset-confirm.scss'
 })
@@ -22,6 +23,8 @@ export class PasswordResetConfirm {
 
   readonly newPassword = signal('');
   readonly newPassword2 = signal('');
+  readonly showPassword = signal(false);
+  readonly showPassword2 = signal(false);
   readonly loading = signal(false);
   readonly success = signal(false);
   readonly error = signal<string | null>(

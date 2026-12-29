@@ -23,8 +23,8 @@
 
       <div class="nav-section">
         <p class="nav-label">{{ langService.t('admin.nav.section.content') }}</p>
-        <a routerLink="/admin/projects/new" routerLinkActive="active" class="nav-link">
-          <app-icon name="file" [size]="16"></app-icon>
+        <a routerLink="/admin/projects" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">
+          <app-icon name="folder" [size]="16"></app-icon>
           <span>{{ langService.t('admin.nav.projects') }}</span>
         </a>
         <a routerLink="/admin/blog" routerLinkActive="active" class="nav-link">

@@ -159,6 +159,29 @@ export class ExperienceAdmin implements OnInit {
     });
   }
 
+  archiveExperience(exp: ExperienceItem): void {
+    const action = exp.is_archived ? 'restore' : 'archive';
+    this.confirmService.confirm({
+      title: exp.is_archived ? 'Restaurer l\'expérience' : 'Archiver l\'expérience',
+      message: exp.is_archived
+        ? `Restaurer "${exp.title}" ?`
+        : `Archiver "${exp.title}" ? Elle ne sera plus visible publiquement.`,
+      confirmLabel: exp.is_archived ? 'Restaurer' : 'Archiver'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      const req$ = exp.is_archived
+        ? this.experienceService.restoreExperience(exp.id)
+        : this.experienceService.archiveExperience(exp.id);
+      req$.subscribe({
+        next: () => {
+          this.toastService.success(exp.is_archived ? 'Expérience restaurée.' : 'Expérience archivée.');
+          this.loadExperiences();
+        },
+        error: (err) => this.toastService.error(apiErrorMessage(err, `Erreur lors de l'${action}.`))
+      });
+    });
+  }
+
   deleteExperience(exp: ExperienceItem): void {
     this.confirmService.confirm({
       title: 'Supprimer l\'expérience',

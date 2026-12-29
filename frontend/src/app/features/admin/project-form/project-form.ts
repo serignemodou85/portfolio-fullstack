@@ -5,6 +5,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { ProjectService } from '../../projects/services/project';
 import { ProjectDetail } from '../../../core/models/project.model';
 import { AdminShell } from '../../../shared/components/admin-shell/admin-shell';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { LanguageService } from '../../../core/services/language.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
@@ -34,7 +35,7 @@ type ImageSlot = 'thumbnail' | 'image_1' | 'image_2' | 'image_3';
 @Component({
   selector: 'app-project-form',
   standalone: true,
-  imports: [FormsModule, AdminShell],
+  imports: [FormsModule, AdminShell, IconComponent],
   templateUrl: './project-form.html',
   styleUrl: './project-form.scss'
 })
@@ -50,6 +51,9 @@ export class ProjectForm implements OnInit {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly thumbnailPreview = signal<string | null>(null);
+  readonly image1Preview = signal<string | null>(null);
+  readonly image2Preview = signal<string | null>(null);
+  readonly image3Preview = signal<string | null>(null);
 
   /** Modèle du formulaire (template-driven, lié par ngModel). */
   formData = emptyProject();
@@ -74,6 +78,9 @@ export class ProjectForm implements OnInit {
         }
         this.formData = form;
         this.thumbnailPreview.set(project.thumbnail ?? null);
+        this.image1Preview.set((project as any).image_1 ?? null);
+        this.image2Preview.set((project as any).image_2 ?? null);
+        this.image3Preview.set((project as any).image_3 ?? null);
         this.loading.set(false);
       },
       error: () => {
@@ -89,9 +96,16 @@ export class ProjectForm implements OnInit {
       return;
     }
     this.files[slot] = file;
-    if (slot === 'thumbnail') {
+    const previewMap: Record<ImageSlot, ReturnType<typeof signal<string | null>>> = {
+      thumbnail: this.thumbnailPreview,
+      image_1: this.image1Preview,
+      image_2: this.image2Preview,
+      image_3: this.image3Preview,
+    };
+    const target = previewMap[slot];
+    if (target) {
       const reader = new FileReader();
-      reader.onload = () => this.thumbnailPreview.set(reader.result as string);
+      reader.onload = () => target.set(reader.result as string);
       reader.readAsDataURL(file);
     }
   }
@@ -127,7 +141,7 @@ export class ProjectForm implements OnInit {
     request$.subscribe({
       next: () => {
         this.toast.success(this.lang.t(editing ? 'admin.project.success.updated' : 'admin.project.success.created'));
-        this.router.navigate(['/admin/dashboard']);
+        this.router.navigate(['/admin/projects']);
       },
       error: (err) => {
         this.error.set(apiErrorMessage(err, editing ? 'Erreur lors de la mise à jour.' : 'Erreur lors de la création.'));
@@ -138,7 +152,7 @@ export class ProjectForm implements OnInit {
 
   onCancel(): void {
     if (!this.loading()) {
-      this.router.navigate(['/admin/dashboard']);
+      this.router.navigate(['/admin/projects']);
     }
   }
 }

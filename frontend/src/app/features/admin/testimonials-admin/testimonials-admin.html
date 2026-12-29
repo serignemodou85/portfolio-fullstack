@@ -77,8 +77,32 @@
       } @else if (!items().length) {
         <div class="empty-state">{{ lang.t('tst.empty') }}</div>
       } @else {
+        <div class="table-tools">
+          <div class="field inline">
+            <label for="tst_search">{{ lang.t('admin.field.search') }}</label>
+            <input id="tst_search" type="search" [(ngModel)]="table.query" name="tst_search" [placeholder]="lang.t('tst.ph.search')" />
+          </div>
+          <div class="field inline">
+            <label for="tst_sort">{{ lang.t('admin.field.sort') }}</label>
+            <select id="tst_sort" [(ngModel)]="table.sort" name="tst_sort">
+              <option value="order_asc">{{ lang.t('admin.sort.order_asc') }}</option>
+              <option value="name_asc">{{ lang.t('admin.sort.name_asc') }}</option>
+              <option value="name_desc">{{ lang.t('admin.sort.name_desc') }}</option>
+              <option value="company_asc">{{ lang.t('tst.sort.company') }}</option>
+            </select>
+          </div>
+          <div class="field inline">
+            <label for="tst_page_size">{{ lang.t('admin.field.per_page') }}</label>
+            <select id="tst_page_size" [(ngModel)]="table.pageSize" name="tst_page_size">
+              @for (size of table.pageSizeOptions; track size) {
+                <option [ngValue]="size">{{ size }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
         <ul class="tst-list">
-          @for (item of items(); track item.id) {
+          @for (item of table.paged(); track item.id) {
             <li class="tst-item" [class.is-draft]="!item.is_published">
               @if (item.avatar) {
                 <img class="tst-avatar" [src]="item.avatar" [alt]="item.author_name" />
@@ -88,9 +112,13 @@
               <div class="tst-body">
                 <p class="cell-title">
                   {{ item.author_name }}
-                  <span class="badge" [class.badge-success]="item.is_published">
-                    {{ lang.t(item.is_published ? 'tst.status.published' : 'tst.status.draft') }}
-                  </span>
+                  @if (item.is_archived) {
+                    <span class="badge badge-muted">Archivé</span>
+                  } @else {
+                    <span class="badge" [class.badge-success]="item.is_published">
+                      {{ lang.t(item.is_published ? 'tst.status.published' : 'tst.status.draft') }}
+                    </span>
+                  }
                 </p>
                 <p class="cell-sub">{{ item.author_role }}{{ item.author_role && item.company ? ' · ' : '' }}{{ item.company }}</p>
                 <p class="tst-quote">« {{ item.content }} »</p>
@@ -102,13 +130,20 @@
                 <button type="button" class="btn btn-icon btn-soft" (click)="edit(item)" [title]="lang.t('admin.action.edit')">
                   <app-icon name="edit" [size]="16"></app-icon>
                 </button>
+                <button type="button" class="btn btn-icon btn-soft" (click)="archiveItem(item)" [title]="item.is_archived ? 'Restaurer' : 'Archiver'">
+                  <app-icon [name]="item.is_archived ? 'rotate-ccw' : 'archive'" [size]="16"></app-icon>
+                </button>
                 <button type="button" class="btn btn-icon btn-danger" (click)="remove(item)" [title]="lang.t('admin.action.delete')">
                   <app-icon name="trash" [size]="16"></app-icon>
                 </button>
               </div>
             </li>
+          } @empty {
+            <li class="empty-state">{{ lang.t('admin.empty.search') }}</li>
           }
         </ul>
+
+        <app-pager [table]="table"></app-pager>
       }
     </section>
   </div>

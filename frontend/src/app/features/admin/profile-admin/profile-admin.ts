@@ -10,6 +10,7 @@ import { LanguageService } from '../../../core/services/language.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { MfaSettings } from './mfa-settings/mfa-settings';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 const PROFILE_FIELDS = [
   'first_name', 'last_name', 'email', 'bio', 'location', 'phone',
@@ -21,7 +22,7 @@ type ProfileForm = Record<(typeof PROFILE_FIELDS)[number], string>;
 @Component({
   selector: 'app-profile-admin',
   standalone: true,
-  imports: [FormsModule, RouterLink, AdminShell, MfaSettings],
+  imports: [FormsModule, RouterLink, AdminShell, MfaSettings, IconComponent],
   templateUrl: './profile-admin.html',
   styleUrl: './profile-admin.scss'
 })
@@ -113,6 +114,16 @@ export class ProfileAdmin implements OnInit {
         this.saving.set(false);
       }
     });
+  }
+
+  userInitials(): string {
+    const f = this.formData.first_name?.charAt(0) || '';
+    const l = this.formData.last_name?.charAt(0) || '';
+    return (f + l).toUpperCase() || 'MF';
+  }
+
+  onAvatarError(): void {
+    this.previewUrl.set(null);
   }
 
   private applyUser(user: User): void {

@@ -1,0 +1,36 @@
+.project-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  img {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    border: 1px solid var(--a-line);
+    flex-shrink: 0;
+  }
+}
+
+.badge-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-muted {
+  background: var(--a-elev);
+  color: var(--a-muted);
+}
+
+html[data-theme='dark'] {
+  .badge-warning {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+  }
+
+  .badge-muted {
+    background: rgba(255, 255, 255, 0.08);
+    color: #8b949e;
+  }
+}

@@ -2,10 +2,14 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminShell } from '../../../shared/components/admin-shell/admin-shell';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { PagerComponent } from '../../../shared/components/pager/pager.component';
 import { Testimonial, TestimonialService } from '../../../core/services/testimonial.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
+import { byText, tableState } from '../../../core/utils/table-state';
+
+type TstSort = 'name_asc' | 'name_desc' | 'order_asc' | 'company_asc';
 
 interface TestimonialForm {
   author_name: string;
@@ -30,7 +34,7 @@ const EMPTY_FORM: TestimonialForm = {
 @Component({
   selector: 'app-testimonials-admin',
   standalone: true,
-  imports: [AdminShell, IconComponent, FormsModule],
+  imports: [AdminShell, IconComponent, FormsModule, PagerComponent],
   templateUrl: './testimonials-admin.html',
   styleUrl: './testimonials-admin.scss'
 })
@@ -45,6 +49,17 @@ export class TestimonialsAdmin implements OnInit {
   readonly saving = signal(false);
   readonly editingId = signal<number | null>(null);
   readonly publishedCount = computed(() => this.items().filter(t => t.is_published).length);
+
+  readonly table = tableState<Testimonial, TstSort>(this.items, {
+    sort: 'order_asc',
+    searchIn: t => [t.author_name, t.author_role, t.company, t.content],
+    compare: sort => ({
+      name_asc: byText<Testimonial>(t => t.author_name, 1),
+      name_desc: byText<Testimonial>(t => t.author_name, -1),
+      order_asc: (a: Testimonial, b: Testimonial) => a.order - b.order,
+      company_asc: byText<Testimonial>(t => t.company, 1),
+    })[sort],
+  });
 
   form: TestimonialForm = { ...EMPTY_FORM };
   avatarFile: File | null = null;
@@ -120,6 +135,24 @@ export class TestimonialsAdmin implements OnInit {
     this.api.update(item.id, { is_published: !item.is_published }).subscribe({
       next: (updated) => this.items.update(list => list.map(t => (t.id === updated.id ? updated : t))),
       error: () => this.toast.error(this.lang.t('tst.error')),
+    });
+  }
+
+  archiveItem(item: Testimonial): void {
+    const restoring = item.is_archived;
+    this.confirm.confirm({
+      title: restoring ? 'Restaurer le témoignage' : 'Archiver le témoignage',
+      message: restoring
+        ? `Restaurer le témoignage de « ${item.author_name} » ?`
+        : `Archiver le témoignage de « ${item.author_name} » ?`,
+      confirmLabel: restoring ? 'Restaurer' : 'Archiver'
+    }).subscribe(ok => {
+      if (!ok) return;
+      const req$ = restoring ? this.api.restore(item.id) : this.api.archive(item.id);
+      req$.subscribe({
+        next: () => { this.toast.success(restoring ? 'Témoignage restauré.' : 'Témoignage archivé.'); this.load(); },
+        error: () => this.toast.error(this.lang.t('tst.error')),
+      });
     });
   }
 

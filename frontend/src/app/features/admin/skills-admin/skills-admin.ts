@@ -123,6 +123,25 @@ export class SkillsAdmin implements OnInit {
     this.categoryForm = { name: cat.name, icon: cat.icon || '', order: cat.order };
   }
 
+  archiveCategory(cat: SkillCategory): void {
+    if (!cat.id) return;
+    const restoring = cat.is_archived;
+    this.confirmService.confirm({
+      title: restoring ? 'Restaurer la catégorie' : 'Archiver la catégorie',
+      message: restoring ? `Restaurer "${cat.name}" ?` : `Archiver "${cat.name}" ?`,
+      confirmLabel: restoring ? 'Restaurer' : 'Archiver'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      const req$ = restoring
+        ? this.skillService.restoreCategory(cat.id!)
+        : this.skillService.archiveCategory(cat.id!);
+      req$.subscribe({
+        next: () => { this.toastService.success(restoring ? 'Catégorie restaurée.' : 'Catégorie archivée.'); this.loadAll(); },
+        error: () => this.toastService.error('Erreur lors de l\'opération.')
+      });
+    });
+  }
+
   deleteCategory(cat: SkillCategory): void {
     if (!cat.id) {
       return;
@@ -191,6 +210,24 @@ export class SkillsAdmin implements OnInit {
       years_of_experience: Number(skill.years_of_experience),
       order: skill.order
     };
+  }
+
+  archiveSkill(skill: SkillItem): void {
+    const restoring = skill.is_archived;
+    this.confirmService.confirm({
+      title: restoring ? 'Restaurer la compétence' : 'Archiver la compétence',
+      message: restoring ? `Restaurer "${skill.name}" ?` : `Archiver "${skill.name}" ?`,
+      confirmLabel: restoring ? 'Restaurer' : 'Archiver'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      const req$ = restoring
+        ? this.skillService.restoreSkill(skill.id)
+        : this.skillService.archiveSkill(skill.id);
+      req$.subscribe({
+        next: () => { this.toastService.success(restoring ? 'Compétence restaurée.' : 'Compétence archivée.'); this.loadAll(); },
+        error: () => this.toastService.error('Erreur lors de l\'opération.')
+      });
+    });
   }
 
   deleteSkill(skill: SkillItem): void {

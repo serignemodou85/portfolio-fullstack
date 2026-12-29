@@ -6,8 +6,8 @@
         <h1>{{ lang.t(isEditMode() ? 'admin.project.edit' : 'admin.project.new') }}</h1>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn btn-ghost" (click)="onCancel()" [disabled]="loading()">
-          {{ lang.t('admin.blog.back') }}
+        <button type="button" class="btn btn-icon btn-outline" (click)="onCancel()" [disabled]="loading()" title="Retour">
+          <app-icon name="arrow-left" [size]="18"></app-icon>
         </button>
       </div>
     </header>
@@ -155,11 +155,32 @@
             </div>
           </div>
 
-          @if (thumbnailPreview(); as thumbnailPreview) {
-            <div class="image-preview">
-              <img [src]="thumbnailPreview" alt="Preview" />
-            </div>
-          }
+          <div class="image-previews">
+            @if (thumbnailPreview(); as preview) {
+              <div class="image-preview">
+                <span class="preview-label">Thumbnail</span>
+                <img [src]="preview" alt="Thumbnail preview" />
+              </div>
+            }
+            @if (image1Preview(); as preview) {
+              <div class="image-preview">
+                <span class="preview-label">Image 1</span>
+                <img [src]="preview" alt="Image 1 preview" />
+              </div>
+            }
+            @if (image2Preview(); as preview) {
+              <div class="image-preview">
+                <span class="preview-label">Image 2</span>
+                <img [src]="preview" alt="Image 2 preview" />
+              </div>
+            }
+            @if (image3Preview(); as preview) {
+              <div class="image-preview">
+                <span class="preview-label">Image 3</span>
+                <img [src]="preview" alt="Image 3 preview" />
+              </div>
+            }
+          </div>
         </div>
 
         <div class="form-section">

@@ -5,7 +5,9 @@
         <p class="eyebrow">{{ lang.t('admin.eyebrow.content') }}</p>
         <h1>{{ lang.t('admin.nav.skills') }}</h1>
       </div>
-      <a routerLink="/admin/dashboard" class="btn btn-outline">{{ lang.t('admin.blog.back') }}</a>
+      <a routerLink="/admin/dashboard" class="btn btn-icon btn-outline" title="Retour">
+        <app-icon name="arrow-left" [size]="18"></app-icon>
+      </a>
     </header>
 
     <section class="stats-strip">
@@ -125,6 +127,9 @@
                       <div class="row-actions">
                         <button type="button" class="btn btn-icon btn-soft" (click)="editCategory(cat)" [title]="lang.t('admin.action.edit')">
                           <app-icon name="edit" [size]="16"></app-icon>
+                        </button>
+                        <button type="button" class="btn btn-icon btn-soft" (click)="archiveCategory(cat)" [title]="cat.is_archived ? 'Restaurer' : 'Archiver'">
+                          <app-icon [name]="cat.is_archived ? 'rotate-ccw' : 'archive'" [size]="16"></app-icon>
                         </button>
                         <button type="button" class="btn btn-icon btn-danger" (click)="deleteCategory(cat)" [title]="lang.t('admin.action.delete')">
                           <app-icon name="trash" [size]="16"></app-icon>
@@ -263,6 +268,9 @@
                       <div class="row-actions">
                         <button type="button" class="btn btn-icon btn-soft" (click)="editSkill(skill)" [title]="lang.t('admin.action.edit')">
                           <app-icon name="edit" [size]="16"></app-icon>
+                        </button>
+                        <button type="button" class="btn btn-icon btn-soft" (click)="archiveSkill(skill)" [title]="skill.is_archived ? 'Restaurer' : 'Archiver'">
+                          <app-icon [name]="skill.is_archived ? 'rotate-ccw' : 'archive'" [size]="16"></app-icon>
                         </button>
                         <button type="button" class="btn btn-icon btn-danger" (click)="deleteSkill(skill)" [title]="lang.t('admin.action.delete')">
                           <app-icon name="trash" [size]="16"></app-icon>
