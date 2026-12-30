@@ -50,7 +50,7 @@
 
 /* ── Panneau gauche : branding ── */
 .login-brand {
-  background: var(--ink-950);
+  background: #0a0e17;
   background-image:
     radial-gradient(ellipse 80% 60% at 30% 70%, rgba(29, 78, 216, 0.08) 0%, transparent 60%),
     radial-gradient(ellipse 50% 40% at 80% 20%, rgba(37, 99, 235, 0.06) 0%, transparent 60%);
@@ -205,7 +205,7 @@
     margin: 0 0 var(--space-2);
     font-size: 1.8rem;
     font-weight: 800;
-    color: var(--ink-950);
+    color: #0a0e17;
     letter-spacing: -0.02em;
   }
 
@@ -271,7 +271,7 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--line);
   background: var(--card);
-  color: var(--ink-950);
+  color: #0a0e17;
   font-size: var(--text-sm);
   font-family: inherit;
   transition: border-color var(--duration-base) var(--ease), box-shadow var(--duration-base) var(--ease), transform var(--duration-fast) var(--ease);
@@ -292,7 +292,7 @@
   &:-webkit-autofill,
   &:-webkit-autofill:hover,
   &:-webkit-autofill:focus {
-    -webkit-text-fill-color: var(--ink-950);
+    -webkit-text-fill-color: #0a0e17;
     -webkit-box-shadow: 0 0 0 1000px var(--card) inset;
     transition: background-color 5000s ease-in-out 0s;
   }
@@ -343,7 +343,7 @@
   padding: var(--space-4);
   border: none;
   border-radius: var(--radius-md);
-  background: var(--ink-950);
+  background: #0a0e17;
   color: #fff;
   font-size: var(--text-sm);
   font-weight: 700;
@@ -367,7 +367,7 @@
   }
 
   &:hover:not(:disabled) {
-    background: var(--ink-900);
+    background: #0f172a;
     box-shadow: var(--shadow-lg);
     transform: translateY(-1px);
 
@@ -457,7 +457,7 @@
   color: var(--ink-500);
   transition: background var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
 
-  &:hover { background: var(--surface); color: var(--ink-950); }
+  &:hover { background: var(--surface); color: #0a0e17; }
 }
 
 .modal-icon-box {
@@ -475,7 +475,7 @@
   margin: 0 0 var(--space-2);
   font-size: var(--text-xl);
   font-weight: 800;
-  color: var(--ink-950);
+  color: #0a0e17;
   letter-spacing: -0.02em;
 }
 
