@@ -5,7 +5,7 @@ import { ProjectList } from '../../../core/models/project.model';
 import { ArticleList } from '../../../core/models/article.model';
 import { ExperienceItem } from '../../../core/models/experience.model';
 import { User } from '../../../core/models/auth.model';
-import { HomePayload, GithubRepo, Testimonial } from '../../../core/models/home.model';
+import { GithubRepo, Testimonial } from '../../../core/models/home.model';
 import { HomeService } from '../../../core/services/home.service';
 import { environment } from '../../../../environments/environment';
 import { LanguageService } from '../../../core/services/language.service';

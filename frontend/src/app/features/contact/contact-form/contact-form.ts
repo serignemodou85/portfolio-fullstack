@@ -2,7 +2,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgForm } from '@angular/forms';
 import { ContactService } from '../../../core/services/contact.service';
-import { ContactCreatePayload, ContactCreateResponse } from '../../../core/models/contact.model';
+import { ContactCreatePayload } from '../../../core/models/contact.model';
 import { LanguageService } from '../../../core/services/language.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 
