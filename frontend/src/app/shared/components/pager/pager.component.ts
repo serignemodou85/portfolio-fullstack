@@ -26,5 +26,5 @@ import { TableState } from '../../../core/utils/table-state';
 })
 export class PagerComponent {
   readonly lang = inject(LanguageService);
-  readonly table = input.required<TableState<any, any>>();
+  readonly table = input.required<TableState<unknown, string>>();
 }

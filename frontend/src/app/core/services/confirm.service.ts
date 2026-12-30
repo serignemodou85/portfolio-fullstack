@@ -14,7 +14,7 @@ export interface ConfirmConfig {
 
 @Injectable({ providedIn: 'root' })
 export class ConfirmService {
-  private resolveRef: ((val: any) => void) | null = null;
+  private resolveRef: ((val: unknown) => void) | null = null;
 
   private readonly _state = signal<ConfirmConfig | null>(null);
   /** Boîte de dialogue ouverte (null = fermée). */
@@ -23,8 +23,8 @@ export class ConfirmService {
   confirm(config: ConfirmConfig): Observable<boolean> {
     return new Observable(observer => {
       if (this.resolveRef) this.resolveRef(false);
-      this.resolveRef = (val: boolean) => {
-        observer.next(val);
+      this.resolveRef = val => {
+        observer.next(val as boolean);
         observer.complete();
       };
       this._state.set(config);
@@ -34,8 +34,8 @@ export class ConfirmService {
   prompt(config: ConfirmConfig): Observable<string | null> {
     return new Observable(observer => {
       if (this.resolveRef) this.resolveRef(null);
-      this.resolveRef = (val: string | null) => {
-        observer.next(val);
+      this.resolveRef = val => {
+        observer.next(val as string | null);
         observer.complete();
       };
       this._state.set({ ...config, withInput: true });

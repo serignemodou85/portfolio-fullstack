@@ -1,6 +1,6 @@
 @if (state(); as state) {
-  <div class="modal-backdrop" (click)="cancel()" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
-    <div class="modal-box" (click)="$event.stopPropagation()">
+  <div class="modal-backdrop" (click)="cancel()" (keydown.escape)="cancel()" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-box" (click)="$event.stopPropagation()" (keydown.escape)="cancel()" tabindex="-1">
 
       <div class="modal-header">
         <div class="modal-icon" [class.modal-icon-danger]="state.danger !== false" [class.modal-icon-primary]="state.danger === false">
@@ -24,7 +24,6 @@
             (ngModelChange)="inputValue.set($event)"
             [placeholder]="state.inputPlaceholder || ''"
             rows="4"
-            autofocus
           ></textarea>
         </div>
       }

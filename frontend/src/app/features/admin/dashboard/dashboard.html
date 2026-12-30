@@ -30,7 +30,7 @@
         </div>
       </article>
 
-      <article class="kpi-card kpi-clickable" (click)="scrollToMessages()">
+      <article class="kpi-card kpi-clickable" (click)="scrollToMessages()" (keydown.enter)="scrollToMessages()" tabindex="0" role="button">
         <span class="kpi-icon-box kpi-amber"><app-icon name="mail" [size]="20"></app-icon></span>
         <div class="kpi-body">
           <p class="kpi-label">{{ lang.t('admin.kpi.unread') }}</p>
@@ -59,7 +59,7 @@
         <span class="qa-icon qa-purple"><app-icon name="edit" [size]="16"></app-icon></span>
         {{ lang.t('admin.qa.blog.label') }}
       </a>
-      <a class="qa-card" (click)="scrollToMessages()">
+      <a class="qa-card" (click)="scrollToMessages()" (keydown.enter)="scrollToMessages()" tabindex="0" role="button">
         <span class="qa-icon qa-amber"><app-icon name="mail" [size]="16"></app-icon></span>
         {{ lang.t('admin.qa.messages.label') }}
       </a>
@@ -287,8 +287,8 @@
 
   <!-- Modal détail message -->
   @if (selectedMessage()) {
-    <div class="modal-backdrop" (click)="closeMessageDetail()">
-      <div class="message-modal" role="dialog" aria-modal="true" [attr.aria-label]="selectedMessage()!.subject" (click)="$event.stopPropagation()">
+    <div class="modal-backdrop" (click)="closeMessageDetail()" (keydown.escape)="closeMessageDetail()" tabindex="-1" role="presentation">
+      <div class="message-modal" role="dialog" aria-modal="true" [attr.aria-label]="selectedMessage()!.subject" (click)="$event.stopPropagation()" (keydown.escape)="closeMessageDetail()" tabindex="-1">
         <div class="message-modal-header">
           <h2>{{ selectedMessage()!.subject }}</h2>
           <button type="button" class="btn btn-icon" (click)="closeMessageDetail()" aria-label="Fermer">
