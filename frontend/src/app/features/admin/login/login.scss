@@ -580,11 +580,11 @@ html[data-theme='dark'] {
   }
 
   .field-input {
-    background: #1c2129;
+    background: #0d1117;
     border-color: #343b46;
-    color: #e6edf3;
+    color: #f0f6fc;
 
-    &::placeholder { color: #8b949e; }
+    &::placeholder { color: #6e7681; }
 
     &:focus {
       border-color: #58a6ff;
@@ -594,8 +594,8 @@ html[data-theme='dark'] {
     &:-webkit-autofill,
     &:-webkit-autofill:hover,
     &:-webkit-autofill:focus {
-      -webkit-text-fill-color: #e6edf3;
-      -webkit-box-shadow: 0 0 0 1000px #1c2129 inset;
+      -webkit-text-fill-color: #f0f6fc;
+      -webkit-box-shadow: 0 0 0 1000px #0d1117 inset;
       transition: background-color 5000s ease-in-out 0s;
     }
   }
@@ -610,11 +610,11 @@ html[data-theme='dark'] {
   }
 
   .btn-submit {
-    background: #e6edf3;
-    color: #0d1117;
+    background: #2563eb;
+    color: #fff;
 
     &:hover:not(:disabled) {
-      background: #fff;
+      background: #3b82f6;
     }
   }
 
