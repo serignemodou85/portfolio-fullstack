@@ -7,6 +7,7 @@ from django.views.static import serve
 from rest_framework.routers import DefaultRouter
 from accounts.views import UserViewSet, AuditLogViewSet
 from accounts.views import dashboard_stats
+from accounts.monitoring import monitoring_view
 from accounts.auth_views import (
     CookieTokenObtainPairView,
     CookieTokenRefreshView,
@@ -102,6 +103,7 @@ urlpatterns = [
     path('api/auth/2fa/enable/', MfaEnableView.as_view(), name='mfa-enable'),
     path('api/auth/2fa/disable/', MfaDisableView.as_view(), name='mfa-disable'),
     path('api/dashboard/stats/', dashboard_stats, name='dashboard-stats'),
+    path('api/monitoring/', monitoring_view, name='monitoring'),
     
     
     # API REST

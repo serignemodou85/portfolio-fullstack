@@ -119,6 +119,10 @@ export const routes: Routes = [
       {
         path: 'audit',
         loadComponent: () => import('./features/admin/audit-log/audit-log').then(m => m.AuditLog)
+      },
+      {
+        path: 'monitoring',
+        loadComponent: () => import('./features/admin/monitoring/monitoring').then(m => m.Monitoring)
       }
     ]
   },

@@ -1,0 +1,125 @@
+<app-admin-shell>
+  <div class="monitoring admin-page">
+
+    <header class="page-header">
+      <div>
+        <h1><app-icon name="monitor" [size]="24"></app-icon> Monitoring</h1>
+        <p class="page-sub">État du système en temps réel · Rafraîchissement toutes les 30s</p>
+      </div>
+      <button class="btn btn-outline" (click)="load()" [disabled]="loading()">
+        <app-icon name="refresh" [size]="16"></app-icon>
+        Actualiser
+      </button>
+    </header>
+
+    @if (loading() && !data()) {
+      <div class="loading-state">
+        <app-icon name="refresh" [size]="32"></app-icon>
+        <p>Chargement...</p>
+      </div>
+    }
+
+    @if (error()) {
+      <div class="error-state">
+        <app-icon name="alert" [size]="32"></app-icon>
+        <p>Impossible de charger les données de monitoring.</p>
+        <button class="btn btn-primary" (click)="load()">Réessayer</button>
+      </div>
+    }
+
+    @if (data(); as d) {
+      <!-- Services Status -->
+      <section class="section">
+        <h2 class="section-title">Services</h2>
+        <div class="services-grid">
+          @for (entry of d.services | keyvalue; track entry.key) {
+            <article class="service-card" [class.service-ok]="entry.value.status === 'ok'" [class.service-error]="entry.value.status !== 'ok'">
+              <div class="service-header">
+                <app-icon [name]="serviceIcon(entry.value)" [size]="20"></app-icon>
+                <span class="service-name">{{ serviceLabel(entry.key) }}</span>
+              </div>
+              <div class="service-status">
+                <span class="status-badge" [class.badge-ok]="entry.value.status === 'ok'" [class.badge-error]="entry.value.status !== 'ok'">
+                  {{ entry.value.status === 'ok' ? 'Opérationnel' : 'Erreur' }}
+                </span>
+                @if (entry.value.latency_ms) {
+                  <span class="latency">{{ entry.value.latency_ms }}ms</span>
+                }
+              </div>
+              @if (entry.value.detail) {
+                <p class="service-detail">{{ entry.value.detail }}</p>
+              }
+            </article>
+          }
+        </div>
+      </section>
+
+      <!-- Server Info -->
+      <section class="section">
+        <h2 class="section-title">Serveur</h2>
+        <div class="info-grid">
+          <div class="info-card">
+            <span class="info-label">Uptime</span>
+            <span class="info-value">{{ d.server.uptime }}</span>
+          </div>
+          <div class="info-card">
+            <span class="info-label">Python</span>
+            <span class="info-value">{{ d.server.python }}</span>
+          </div>
+          <div class="info-card">
+            <span class="info-label">Django</span>
+            <span class="info-value">{{ d.server.django }}</span>
+          </div>
+          <div class="info-card">
+            <span class="info-label">Plateforme</span>
+            <span class="info-value platform-value">{{ d.server.platform }}</span>
+          </div>
+          <div class="info-card">
+            <span class="info-label">Mode</span>
+            <span class="info-value" [class.debug-on]="d.server.debug">{{ d.server.debug ? 'DEBUG' : 'PRODUCTION' }}</span>
+          </div>
+          <div class="info-card">
+            <span class="info-label">Démarré le</span>
+            <span class="info-value">{{ d.server.started_at | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Model Counts -->
+      <section class="section">
+        <h2 class="section-title">Données</h2>
+        <div class="counts-grid">
+          @for (entry of d.counts | keyvalue; track entry.key) {
+            <article class="count-card">
+              <app-icon [name]="countIcon(entry.key)" [size]="18"></app-icon>
+              <span class="count-value">{{ entry.value }}</span>
+              <span class="count-label">{{ countLabel(entry.key) }}</span>
+            </article>
+          }
+        </div>
+      </section>
+
+      <!-- Recent Activity -->
+      <section class="section">
+        <h2 class="section-title">Activité récente</h2>
+        @if (d.recent_activity.length === 0) {
+          <p class="empty-text">Aucune activité enregistrée.</p>
+        } @else {
+          <div class="activity-list">
+            @for (entry of d.recent_activity; track entry.id) {
+              <div class="activity-row">
+                <span class="activity-action" [class]="actionClass(entry.action)">{{ entry.action }}</span>
+                <span class="activity-target">{{ entry.target }}</span>
+                <span class="activity-user">{{ entry.user }}</span>
+                <span class="activity-time">{{ entry.timestamp | date:'dd/MM HH:mm' }}</span>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <p class="last-refresh">Dernière mise à jour : {{ lastRefresh() | date:'HH:mm:ss' }}</p>
+    }
+
+  </div>
+</app-admin-shell>
