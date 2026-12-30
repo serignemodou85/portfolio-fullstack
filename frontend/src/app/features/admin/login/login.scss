@@ -582,7 +582,7 @@ html[data-theme='dark'] {
   .field-input {
     background: #0d1117;
     border-color: #343b46;
-    color: #f0f6fc;
+    color: #ffffff;
 
     &::placeholder { color: #6e7681; }
 
@@ -594,8 +594,8 @@ html[data-theme='dark'] {
     &:-webkit-autofill,
     &:-webkit-autofill:hover,
     &:-webkit-autofill:focus {
-      -webkit-text-fill-color: #f0f6fc;
-      -webkit-box-shadow: 0 0 0 1000px #0d1117 inset;
+      -webkit-text-fill-color: #ffffff !important;
+      -webkit-box-shadow: 0 0 0 1000px #0d1117 inset !important;
       transition: background-color 5000s ease-in-out 0s;
     }
   }
@@ -610,11 +610,11 @@ html[data-theme='dark'] {
   }
 
   .btn-submit {
-    background: #2563eb;
-    color: #fff;
+    background: #2563eb !important;
+    color: #ffffff !important;
 
     &:hover:not(:disabled) {
-      background: #3b82f6;
+      background: #3b82f6 !important;
     }
   }
 
@@ -637,6 +637,8 @@ html[data-theme='dark'] {
     background: #58a6ff;
     box-shadow: 0 0 8px rgba(88, 166, 255, 0.4);
   }
+
+  .back-to-site { color: #8b949e; &:hover { color: #58a6ff; } }
 
   .modal-overlay { background: rgba(0, 0, 0, 0.6); }
   .modal-card { background: #161b22; }
