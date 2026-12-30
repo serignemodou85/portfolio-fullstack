@@ -8,13 +8,14 @@ import { ProjectList as ProjectListModel } from '../../../core/models/project.mo
 import { LanguageService } from '../../../core/services/language.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
+import { ImgFallbackDirective } from '../../../shared/directives/img-fallback.directive';
 
 type StatusFilter = 'all' | 'completed' | 'in_progress';
 
 @Component({
   selector: 'app-project-list',
   standalone: true,
-  imports: [DatePipe, RouterLink, IconComponent, RevealDirective],
+  imports: [DatePipe, RouterLink, IconComponent, RevealDirective, ImgFallbackDirective],
   templateUrl: './project-list.html',
   styleUrl: './project-list.scss'
 })
@@ -98,10 +99,4 @@ export class ProjectList implements OnInit {
     return this.t('status.' + status);
   }
 
-  onImageError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    if (img && !img.src.endsWith(this.placeholderImage)) {
-      img.src = this.placeholderImage;
-    }
-  }
 }

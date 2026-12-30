@@ -8,6 +8,7 @@ import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
+import { ImgFallbackDirective } from '../../../shared/directives/img-fallback.directive';
 
 interface CaseStep {
   key: 'context' | 'problem' | 'solution' | 'impact';
@@ -17,7 +18,7 @@ interface CaseStep {
 @Component({
   selector: 'app-project-detail',
   standalone: true,
-  imports: [RouterLink, IconComponent, RevealDirective],
+  imports: [RouterLink, IconComponent, RevealDirective, ImgFallbackDirective],
   templateUrl: './project-detail.html',
   styleUrl: './project-detail.scss'
 })
@@ -74,13 +75,6 @@ export class ProjectDetail implements OnInit {
     }
     const end = project.end_date ? fmt(project.end_date) : this.t('project.today');
     return `${fmt(project.start_date)} – ${end}`;
-  }
-
-  onImageError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    if (img && !img.src.endsWith(this.placeholderImage)) {
-      img.src = this.placeholderImage;
-    }
   }
 
   private load(slug: string): void {

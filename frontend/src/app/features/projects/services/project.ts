@@ -2,17 +2,11 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import { ProjectList, ProjectDetail } from '../../../core/models/project.model';
 
-/** Réponse paginée renvoyée par l'API Django REST */
-interface PaginatedResponse<T> {
-  count?: number;
-  next?: string | null;
-  previous?: string | null;
-  results: T[];
-}
+import { PaginatedResponse } from '../../../core/models/paginated-response.model';
 
 @Injectable({
   providedIn: 'root'
@@ -60,18 +54,18 @@ export class ProjectService {
   }
 
   createProject(project: FormData): Observable<ProjectDetail> {
-    return this.http.post<ProjectDetail>(this.apiUrl, project);
+    return this.http.post<ProjectDetail>(this.apiUrl, project).pipe(tap(() => this.cache.clear()));
   }
 
   partialUpdateProject(slug: string, project: FormData): Observable<ProjectDetail> {
-    return this.http.patch<ProjectDetail>(`${this.apiUrl}${slug}/`, project);
+    return this.http.patch<ProjectDetail>(`${this.apiUrl}${slug}/`, project).pipe(tap(() => this.cache.clear()));
   }
 
   restoreProject(slug: string): Observable<ProjectDetail> {
-    return this.http.post<ProjectDetail>(`${this.apiUrl}${slug}/restore/`, {});
+    return this.http.post<ProjectDetail>(`${this.apiUrl}${slug}/restore/`, {}).pipe(tap(() => this.cache.clear()));
   }
 
   deleteProject(slug: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}${slug}/`);
+    return this.http.delete<void>(`${this.apiUrl}${slug}/`).pipe(tap(() => this.cache.clear()));
   }
 }

@@ -11,13 +11,14 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { byDate, byText, tableState } from '../../../core/utils/table-state';
+import { ImgFallbackDirective } from '../../../shared/directives/img-fallback.directive';
 
 type SortKey = 'updated_desc' | 'updated_asc' | 'title_asc' | 'title_desc';
 
 @Component({
   selector: 'app-project-archives',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink, IconComponent, AdminShell, PagerComponent],
+  imports: [DatePipe, FormsModule, RouterLink, IconComponent, AdminShell, PagerComponent, ImgFallbackDirective],
   templateUrl: './project-archives.html',
   styleUrl: './project-archives.scss'
 })
@@ -95,13 +96,6 @@ export class ProjectArchives implements OnInit {
         error: () => this.toastService.error('La suppression définitive a échoué.')
       });
     });
-  }
-
-  onImageError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    if (img && !img.src.endsWith(this.placeholderImage)) {
-      img.src = this.placeholderImage;
-    }
   }
 
   private removeLocally(project: ProjectList): void {

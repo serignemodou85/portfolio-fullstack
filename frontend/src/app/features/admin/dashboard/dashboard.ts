@@ -16,6 +16,8 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { byDate, byText, tableState } from '../../../core/utils/table-state';
+import { initials as getInitials } from '../../../core/utils/initials';
+import { ImgFallbackDirective } from '../../../shared/directives/img-fallback.directive';
 
 type ProjectSort = 'updated_desc' | 'updated_asc' | 'title_asc' | 'title_desc';
 type MessageSort = 'date_desc' | 'date_asc' | 'name_asc' | 'name_desc';
@@ -26,7 +28,7 @@ const MAX_ITEMS = 50;
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink, IconComponent, AdminShell, PagerComponent],
+  imports: [DatePipe, FormsModule, RouterLink, IconComponent, AdminShell, PagerComponent, ImgFallbackDirective],
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.scss']
 })
@@ -189,9 +191,7 @@ export class Dashboard implements OnInit {
     return this.lang.t(`admin.msg.${status}`);
   }
 
-  initials(name: string): string {
-    return name.split(' ').slice(0, 2).map(p => p.charAt(0).toUpperCase()).join('');
-  }
+  readonly initials = getInitials;
 
   initialsColor(name: string): string {
     let h = 0;
@@ -199,13 +199,6 @@ export class Dashboard implements OnInit {
       h = (h * 31 + c.charCodeAt(0)) % AVATAR_PALETTE.length;
     }
     return AVATAR_PALETTE[h];
-  }
-
-  onImageError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    if (img && !img.src.endsWith(this.placeholderImage)) {
-      img.src = this.placeholderImage;
-    }
   }
 
   scrollToMessages(): void {

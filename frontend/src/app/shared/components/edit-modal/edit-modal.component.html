@@ -1,9 +1,9 @@
 @if (open()) {
-  <div class="modal-backdrop" (click)="close()" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" (click)="close()" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-box" (click)="$event.stopPropagation()">
       <div class="modal-header">
-        <h3 class="modal-title">{{ title() }}</h3>
-        <button type="button" class="modal-close" (click)="close()">
+        <h3 id="modal-title" class="modal-title">{{ title() }}</h3>
+        <button type="button" class="modal-close" (click)="close()" aria-label="Fermer">
           <app-icon name="x" [size]="18"></app-icon>
         </button>
       </div>

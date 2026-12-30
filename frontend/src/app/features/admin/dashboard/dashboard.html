@@ -139,7 +139,7 @@
                         [alt]="project.title"
                         loading="lazy"
                         decoding="async"
-                        (error)="onImageError($event)"
+                        [appFallback]="placeholderImage"
                         />
                       <div>
                         <p class="project-name">{{ project.title }}</p>
@@ -288,10 +288,10 @@
   <!-- Modal détail message -->
   @if (selectedMessage()) {
     <div class="modal-backdrop" (click)="closeMessageDetail()">
-      <div class="message-modal" (click)="$event.stopPropagation()">
+      <div class="message-modal" role="dialog" aria-modal="true" [attr.aria-label]="selectedMessage()!.subject" (click)="$event.stopPropagation()">
         <div class="message-modal-header">
           <h2>{{ selectedMessage()!.subject }}</h2>
-          <button type="button" class="btn btn-icon" (click)="closeMessageDetail()">
+          <button type="button" class="btn btn-icon" (click)="closeMessageDetail()" aria-label="Fermer">
             <app-icon name="x" [size]="20"></app-icon>
           </button>
         </div>

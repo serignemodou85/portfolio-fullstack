@@ -51,4 +51,9 @@ export class ArticleService {
   getArticleBySlug(slug: string): Observable<ArticleDetail> {
     return this.http.get<ArticleDetail>(`${this.apiUrl}/${slug}/`);
   }
+
+  clearCache(): void {
+    this.listCache = null;
+    this.featuredCache = null;
+  }
 }

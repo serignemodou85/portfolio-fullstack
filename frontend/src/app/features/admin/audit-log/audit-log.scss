@@ -53,3 +53,11 @@
   }
 }
 
+html[data-theme='dark'] {
+  .audit-detail td {
+    background: #161b22;
+
+    pre { color: #e6edf3; }
+  }
+}
+

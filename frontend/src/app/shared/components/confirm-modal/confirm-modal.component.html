@@ -1,5 +1,5 @@
 @if (state(); as state) {
-  <div class="modal-backdrop" (click)="cancel()" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" (click)="cancel()" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
     <div class="modal-box" (click)="$event.stopPropagation()">
 
       <div class="modal-header">
@@ -7,7 +7,7 @@
           <app-icon [name]="state.danger !== false ? 'warning' : 'info'" [size]="22"></app-icon>
         </div>
         <div>
-          <h3 class="modal-title">{{ state.title || (state.danger !== false ? 'Confirmer la suppression' : 'Confirmation') }}</h3>
+          <h3 id="confirm-title" class="modal-title">{{ state.title || (state.danger !== false ? 'Confirmer la suppression' : 'Confirmation') }}</h3>
           <p class="modal-message">{{ state.message }}</p>
         </div>
       </div>

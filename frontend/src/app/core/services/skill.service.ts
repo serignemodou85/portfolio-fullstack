@@ -41,15 +41,15 @@ export class SkillService {
   }
 
   createCategory(payload: Partial<SkillCategory>): Observable<SkillCategory> {
-    return this.http.post<SkillCategory>(`${this.categoriesUrl}/`, payload);
+    return this.http.post<SkillCategory>(`${this.categoriesUrl}/`, payload).pipe(tap(() => { this.withSkillsCache = null; }));
   }
 
   updateCategory(id: number, payload: Partial<SkillCategory>): Observable<SkillCategory> {
-    return this.http.put<SkillCategory>(`${this.categoriesUrl}/${id}/`, payload);
+    return this.http.put<SkillCategory>(`${this.categoriesUrl}/${id}/`, payload).pipe(tap(() => { this.withSkillsCache = null; }));
   }
 
   deleteCategory(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.categoriesUrl}/${id}/`);
+    return this.http.delete<void>(`${this.categoriesUrl}/${id}/`).pipe(tap(() => { this.withSkillsCache = null; }));
   }
 
   getSkills(options?: { page?: number; page_size?: number }): Observable<SkillItem[]> {
@@ -66,30 +66,30 @@ export class SkillService {
   }
 
   createSkill(payload: Partial<SkillItem>): Observable<SkillItem> {
-    return this.http.post<SkillItem>(`${this.skillsUrl}/`, payload);
+    return this.http.post<SkillItem>(`${this.skillsUrl}/`, payload).pipe(tap(() => { this.withSkillsCache = null; }));
   }
 
   updateSkill(id: number, payload: Partial<SkillItem>): Observable<SkillItem> {
-    return this.http.put<SkillItem>(`${this.skillsUrl}/${id}/`, payload);
+    return this.http.put<SkillItem>(`${this.skillsUrl}/${id}/`, payload).pipe(tap(() => { this.withSkillsCache = null; }));
   }
 
   deleteSkill(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.skillsUrl}/${id}/`);
+    return this.http.delete<void>(`${this.skillsUrl}/${id}/`).pipe(tap(() => { this.withSkillsCache = null; }));
   }
 
   archiveCategory(id: number): Observable<SkillCategory> {
-    return this.http.post<SkillCategory>(`${this.categoriesUrl}/${id}/archive/`, {});
+    return this.http.post<SkillCategory>(`${this.categoriesUrl}/${id}/archive/`, {}).pipe(tap(() => { this.withSkillsCache = null; }));
   }
 
   restoreCategory(id: number): Observable<SkillCategory> {
-    return this.http.post<SkillCategory>(`${this.categoriesUrl}/${id}/restore/`, {});
+    return this.http.post<SkillCategory>(`${this.categoriesUrl}/${id}/restore/`, {}).pipe(tap(() => { this.withSkillsCache = null; }));
   }
 
   archiveSkill(id: number): Observable<SkillItem> {
-    return this.http.post<SkillItem>(`${this.skillsUrl}/${id}/archive/`, {});
+    return this.http.post<SkillItem>(`${this.skillsUrl}/${id}/archive/`, {}).pipe(tap(() => { this.withSkillsCache = null; }));
   }
 
   restoreSkill(id: number): Observable<SkillItem> {
-    return this.http.post<SkillItem>(`${this.skillsUrl}/${id}/restore/`, {});
+    return this.http.post<SkillItem>(`${this.skillsUrl}/${id}/restore/`, {}).pipe(tap(() => { this.withSkillsCache = null; }));
   }
 }

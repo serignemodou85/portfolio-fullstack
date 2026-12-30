@@ -69,7 +69,7 @@
                         [alt]="project.title"
                         loading="lazy"
                         decoding="async"
-                        (error)="onImageError($event)"
+                        [appFallback]="placeholderImage"
                       />
                       <div>
                         <p class="project-name">{{ project.title }}</p>

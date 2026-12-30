@@ -119,7 +119,7 @@ export class ProfileAdmin implements OnInit {
   userInitials(): string {
     const f = this.formData.first_name?.charAt(0) || '';
     const l = this.formData.last_name?.charAt(0) || '';
-    return (f + l).toUpperCase() || 'MF';
+    return (f + l).toUpperCase() || '?';
   }
 
   onAvatarError(): void {

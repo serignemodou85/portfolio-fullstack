@@ -1,5 +1,7 @@
-import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, KeyValuePipe } from '@angular/common';
+import { timer } from 'rxjs';
 import { MonitoringService, MonitoringData, ServiceStatus } from '../../../core/services/monitoring.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { AdminShell } from '../../../shared/components/admin-shell/admin-shell';
@@ -12,8 +14,9 @@ import { LanguageService } from '../../../core/services/language.service';
   templateUrl: './monitoring.html',
   styleUrl: './monitoring.scss'
 })
-export class Monitoring implements OnInit, OnDestroy {
+export class Monitoring implements OnInit {
   private monitoringService = inject(MonitoringService);
+  private destroyRef = inject(DestroyRef);
   lang = inject(LanguageService);
 
   readonly data = signal<MonitoringData | null>(null);
@@ -21,15 +24,11 @@ export class Monitoring implements OnInit, OnDestroy {
   readonly error = signal(false);
   readonly lastRefresh = signal<Date>(new Date());
 
-  private refreshInterval: ReturnType<typeof setInterval> | null = null;
-
   ngOnInit(): void {
     this.load();
-    this.refreshInterval = setInterval(() => this.load(), 30_000);
-  }
-
-  ngOnDestroy(): void {
-    if (this.refreshInterval) clearInterval(this.refreshInterval);
+    timer(30_000, 30_000).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => this.load());
   }
 
   load(): void {

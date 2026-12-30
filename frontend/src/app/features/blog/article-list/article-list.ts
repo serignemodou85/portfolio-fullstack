@@ -8,11 +8,12 @@ import { ArticleList as ArticleListModel } from '../../../core/models/article.mo
 import { LanguageService } from '../../../core/services/language.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
+import { ImgFallbackDirective } from '../../../shared/directives/img-fallback.directive';
 
 @Component({
   selector: 'app-article-list',
   standalone: true,
-  imports: [DatePipe, RouterLink, IconComponent, RevealDirective],
+  imports: [DatePipe, RouterLink, IconComponent, RevealDirective, ImgFallbackDirective],
   templateUrl: './article-list.html',
   styleUrl: './article-list.scss'
 })
@@ -29,10 +30,7 @@ export class ArticleList implements OnInit {
     return this.lang.t(key);
   }
 
-  onImageError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    img.src = 'assets/images/placeholder-article.svg';
-  }
+  readonly articlePlaceholder = 'assets/images/placeholder-article.svg';
 
   ngOnInit(): void {
     this.articleService.getArticles().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

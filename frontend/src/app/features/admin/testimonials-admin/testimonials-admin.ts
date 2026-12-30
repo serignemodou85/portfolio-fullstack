@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, NavigationEnd } from '@angular/router';
 import { AdminShell } from '../../../shared/components/admin-shell/admin-shell';
+import { initials as getInitials } from '../../../core/utils/initials';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { PagerComponent } from '../../../shared/components/pager/pager.component';
 import { EditModalComponent } from '../../../shared/components/edit-modal/edit-modal.component';
@@ -160,9 +161,7 @@ export class TestimonialsAdmin implements OnInit {
       });
   }
 
-  initials(name: string): string {
-    return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  }
+  readonly initials = getInitials;
 
   private emptyForm() {
     return {

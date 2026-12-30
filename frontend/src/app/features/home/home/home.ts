@@ -11,6 +11,8 @@ import { environment } from '../../../../environments/environment';
 import { LanguageService } from '../../../core/services/language.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
+import { initials as getInitials } from '../../../core/utils/initials';
+import { ImgFallbackDirective } from '../../../shared/directives/img-fallback.directive';
 
 interface Stat {
   value: number;
@@ -20,7 +22,7 @@ interface Stat {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, IconComponent, RevealDirective],
+  imports: [RouterLink, IconComponent, RevealDirective, ImgFallbackDirective],
   templateUrl: './home.html',
   styleUrl: './home.scss'
 })
@@ -143,9 +145,7 @@ export class Home implements OnInit {
     return new Date(iso).toLocaleDateString(this.lang.lang() === 'fr' ? 'fr-FR' : 'en-US', { month: 'short', year: 'numeric' });
   }
 
-  initials(name: string): string {
-    return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  }
+  readonly initials = getInitials;
 
   getImageUrl(url?: string | null): string {
     return url || this.placeholderImage;
@@ -164,13 +164,6 @@ export class Home implements OnInit {
     const base = environment.apiUrl.replace(/\/api\/?$/, '');
     const cleanPath = url.startsWith('media/') ? url : `media/${url}`;
     return `${base}/${cleanPath}`;
-  }
-
-  onImageError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    if (img && !img.src.endsWith(this.placeholderImage)) {
-      img.src = this.placeholderImage;
-    }
   }
 
   onProfileError(event: Event): void {

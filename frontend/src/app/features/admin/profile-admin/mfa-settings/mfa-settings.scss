@@ -167,3 +167,47 @@
     align-items: flex-start;
   }
 }
+
+html[data-theme='dark'] {
+  .mfa-icon {
+    background: rgba(88, 166, 255, 0.1);
+    color: #8b949e;
+
+    &.on {
+      background: rgba(52, 211, 153, 0.1);
+      color: #34d399;
+    }
+  }
+
+  .mfa-title { color: #e6edf3; }
+
+  .mfa-status {
+    background: #21262d;
+    color: #8b949e;
+
+    &.on {
+      background: rgba(52, 211, 153, 0.1);
+      color: #34d399;
+    }
+  }
+
+  .mfa-desc { color: #8b949e; }
+
+  .mfa-manual {
+    color: #8b949e;
+
+    code {
+      background: #21262d;
+      color: #e6edf3;
+    }
+  }
+
+  .mfa-qr {
+    background: #fff;
+  }
+
+  .mfa-codes code {
+    color: #e6edf3;
+    border-color: #30363d;
+  }
+}

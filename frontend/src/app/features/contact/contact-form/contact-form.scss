@@ -306,3 +306,59 @@
   height: 1px;
   overflow: hidden;
 }
+
+html[data-theme='dark'] {
+  .alert-success {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.25);
+    color: #34d399;
+  }
+
+  .alert-warning {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.25);
+    color: #fbbf24;
+  }
+
+  .alert-error {
+    background: rgba(248, 81, 73, 0.1);
+    border-color: rgba(248, 81, 73, 0.25);
+    color: #f85149;
+  }
+
+  .field-error { color: #f85149; }
+
+  .form-group {
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: #58a6ff;
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+    }
+  }
+
+  .info-card--available {
+    background: rgba(88, 166, 255, 0.08);
+
+    h3 { color: #58a6ff; }
+  }
+
+  .contact-item-icon { color: #58a6ff; }
+  .contact-item-value:hover { color: #58a6ff; }
+
+  .response-badge {
+    background: rgba(52, 211, 153, 0.08);
+    border-color: rgba(52, 211, 153, 0.2);
+    color: #34d399;
+
+    .avail-dot { background: #34d399; }
+  }
+
+  .social-btn-linkedin {
+    background: #1a7fd4;
+  }
+
+  .social-btn-github {
+    background: #30363d;
+  }
+}

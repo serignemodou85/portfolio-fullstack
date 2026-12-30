@@ -2,6 +2,9 @@ import { ProjectList } from './project.model';
 import { ArticleList } from './article.model';
 import { ExperienceItem } from './experience.model';
 import { User } from './auth.model';
+import { Testimonial } from './testimonial.model';
+
+export type { Testimonial };
 
 export interface GithubRepo {
   name: string;
@@ -12,19 +15,6 @@ export interface GithubRepo {
   forks: number;
   topics: string[];
   pushed_at: string;
-}
-
-export interface Testimonial {
-  id: number;
-  author_name: string;
-  author_role: string;
-  company: string;
-  content: string;
-  avatar: string | null;
-  linkedin_url: string;
-  is_published: boolean;
-  order: number;
-  created_at: string;
 }
 
 export interface HomePayload {

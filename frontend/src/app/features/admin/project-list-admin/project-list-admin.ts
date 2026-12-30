@@ -11,13 +11,14 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { byDate, byText, tableState } from '../../../core/utils/table-state';
+import { ImgFallbackDirective } from '../../../shared/directives/img-fallback.directive';
 
 type ProjectSort = 'updated_desc' | 'updated_asc' | 'title_asc' | 'title_desc' | 'status_asc';
 
 @Component({
   selector: 'app-project-list-admin',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink, IconComponent, AdminShell, PagerComponent],
+  imports: [DatePipe, FormsModule, RouterLink, IconComponent, AdminShell, PagerComponent, ImgFallbackDirective],
   templateUrl: './project-list-admin.html',
   styleUrl: './project-list-admin.scss'
 })
@@ -107,10 +108,4 @@ export class ProjectListAdmin implements OnInit {
     });
   }
 
-  onImageError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    if (img && !img.src.endsWith(this.placeholderImage)) {
-      img.src = this.placeholderImage;
-    }
-  }
 }

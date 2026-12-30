@@ -8,7 +8,7 @@ import { HomePayload } from '../models/home.model';
 export class HomeService {
   private http = inject(HttpClient);
   private cache: { ts: number; data: HomePayload } | null = null;
-  private readonly cacheTtlMs = 120_000;
+  private readonly cacheTtlMs = 300_000;
 
   getHomePayload(): Observable<HomePayload> {
     if (this.cache && Date.now() - this.cache.ts < this.cacheTtlMs) {

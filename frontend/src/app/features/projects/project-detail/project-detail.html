@@ -97,7 +97,7 @@
           [alt]="p.title"
           decoding="async"
           fetchpriority="high"
-          (error)="onImageError($event)"
+          [appFallback]="placeholderImage"
         />
       </figure>
 

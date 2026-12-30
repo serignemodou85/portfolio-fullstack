@@ -78,9 +78,9 @@ export class ProjectForm implements OnInit {
         }
         this.formData = form;
         this.thumbnailPreview.set(project.thumbnail ?? null);
-        this.image1Preview.set((project as any).image_1 ?? null);
-        this.image2Preview.set((project as any).image_2 ?? null);
-        this.image3Preview.set((project as any).image_3 ?? null);
+        this.image1Preview.set(project.image_1 ?? null);
+        this.image2Preview.set(project.image_2 ?? null);
+        this.image3Preview.set(project.image_3 ?? null);
         this.loading.set(false);
       },
       error: () => {

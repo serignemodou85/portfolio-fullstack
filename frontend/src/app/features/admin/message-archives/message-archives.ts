@@ -49,9 +49,9 @@ export class MessageArchives implements OnInit {
   loadArchivedMessages(): void {
     this.loading.set(true);
     this.error.set(false);
-    this.contactService.getMessages({ page_size: 100 }).subscribe({
+    this.contactService.getMessages({ page_size: 100, status: 'archived' }).subscribe({
       next: (messages) => {
-        this.archivedMessages.set(messages.filter(msg => msg.status === 'archived'));
+        this.archivedMessages.set(messages);
         this.loading.set(false);
       },
       error: () => {

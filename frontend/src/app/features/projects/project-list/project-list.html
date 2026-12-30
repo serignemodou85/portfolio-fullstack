@@ -65,7 +65,7 @@
                 decoding="async"
                 width="400"
                 height="225"
-                (error)="onImageError($event)"
+                [appFallback]="placeholderImage"
               />
               <span class="status-badge" [class.completed]="project.status === 'completed'" [class.progress]="project.status === 'in_progress'">
                 {{ statusLabel(project.status) }}

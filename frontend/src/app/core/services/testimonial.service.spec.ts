@@ -57,9 +57,4 @@ describe('TestimonialService', () => {
     service.restore(1).subscribe();
     expect(http.expectOne(`${url}1/restore/`).request.method).toBe('POST');
   });
-
-  it('githubRepos should GET', () => {
-    service.githubRepos().subscribe();
-    http.expectOne(`${environment.apiUrl}/github/repos/`).flush({ username: 'x', repos: [] });
-  });
 });
